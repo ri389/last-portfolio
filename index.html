@@ -1306,6 +1306,9 @@ select {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <title>Daril Arale | Développeur web</title>
 </head>
 <body>
@@ -1334,13 +1337,13 @@ select {
                     <li><a href="#projets">Projets</a></li>
                     <li><a href="#contact">Contact</a></li>
                     <li class="nav-mobile-only">
-                        <a href="Daril%20Arale%20%E2%80%93%20Curriculum%20Vitae%20final.pdf" download="Daril-Arale-CV.pdf" class="nav-cv-download">
+                        <a href="Daril-Arale-CV.pdf" download="Daril-Arale-CV.pdf" class="nav-cv-download">
                             <i class="fas fa-download"></i> Télécharger mon CV
                         </a>
                     </li>
                 </ul>
                 <div class="nav-actions">
-                    <a href="Daril%20Arale%20%E2%80%93%20Curriculum%20Vitae%20final.pdf" download="Daril-Arale-CV.pdf" class="nav-link-secondary">
+                    <a href="Daril-Arale-CV.pdf" download="Daril-Arale-CV.pdf" class="nav-link-secondary">
                         <i class="fas fa-download"></i> Télécharger mon CV
                     </a>
                     <button class="hamburger" type="button" aria-label="Ouvrir le menu" aria-controls="site-navigation" aria-expanded="false">
@@ -1361,7 +1364,7 @@ select {
 
                         <div class="portrait-card">
                             <div class="portrait-avatar">
-                                <img src="WhatsApp Image 2026-04-27 at 16.17.34.jpeg" alt="Photo de Daril Arale">
+                                <img src="Images_et_icônes/daril-arale.jpg" alt="Photo de Daril Arale">
                             </div>
                             <div class="portrait-badge">BJ - BENIN</div>
                         </div>
@@ -1427,8 +1430,8 @@ select {
                     <div class="service-grid">
                         <article class="service-card reveal">
                             <i class="fas fa-code"></i>
-                            <h3>Sites web professionnels et applications mobiles</h3>
-                            <p>Des solutions conçues selon les besoins des utilisateurs et le contexte du projet.</p>
+                            <h3>Sites web et applications mobiles</h3>
+                            <p>Des interfaces claires et responsives, pensées pour vos utilisateurs et adaptées à votre projet.</p>
                         </article>
                         <article class="service-card reveal">
                             <i class="fas fa-server"></i>
@@ -1694,60 +1697,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         sections.forEach((section) => sectionObserver.observe(section));
-    }
-
-    // Form submission styling & modal logic
-    const contactForm = document.getElementById('contactForm');
-    const confirmationModal = document.getElementById('confirmationModal');
-    
-    if (contactForm && confirmationModal) {
-        contactForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const submitBtn = document.getElementById('submitBtn');
-            const submitText = document.getElementById('submitText');
-            
-            // Show loading state
-            let originalText = "";
-            if (submitBtn && submitText) {
-                originalText = submitText.innerHTML;
-                submitBtn.disabled = true;
-                submitBtn.style.opacity = '0.7';
-                submitText.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i> Envoi en cours...';
-            }
-            
-            // Attempt to send via EmailJS (if initialized / with correct IDs) or fallback to simulation
-            const emailjsPromise = new Promise((resolve) => {
-                if (window.emailjs && window.emailjs.sendForm) {
-                    window.emailjs.sendForm('service_placeholder', 'template_placeholder', contactForm)
-                        .then(() => {
-                            resolve();
-                        })
-                        .catch((err) => {
-                            console.warn("EmailJS call failed (likely due to placeholder IDs). Simulating success modal anyway.", err);
-                            setTimeout(resolve, 1500); // Simulate network delay
-                        });
-                } else {
-                    setTimeout(resolve, 1500); // Simulate network delay
-                }
-            });
-            
-            emailjsPromise.then(() => {
-                // Reset form fields
-                contactForm.reset();
-                
-                // Restore button state
-                if (submitBtn && submitText) {
-                    submitBtn.disabled = false;
-                    submitBtn.style.opacity = '1';
-                    submitText.innerHTML = originalText || 'Envoyer le message';
-                }
-                
-                // Open confirmation dialog
-                confirmationModal.classList.add('visible');
-                confirmationModal.setAttribute('aria-hidden', 'false');
-            });
-        });
     }
 });
 

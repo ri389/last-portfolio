@@ -1199,6 +1199,9 @@ select {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <title>Projets | Daril Arale</title>
 </head>
 <body>
@@ -1262,6 +1265,15 @@ select {
                                 <p>Quatre parcours de culture générale, de sciences et de numérique, avec questions tirées au sort, explications détaillées et record personnel conservé sur l’appareil.</p>
                                 <div class="project-tech"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
                                 <a href="Projets/Quizz app/index.html" target="_blank" rel="noopener noreferrer">Voir le projet</a>
+                            </div>
+                        </article>
+                        <article class="project-media-card reveal project-card">
+                            <img src="Images_et_icônes/ecommerce-cover.jpg" alt="Aperçu de la boutique en ligne : catalogue de chapeaux avec barre de recherche et panier">
+                            <div class="project-media-body">
+                                <h3>Boutique en ligne</h3>
+                                <p>Interface de boutique e-commerce : catalogue généré dynamiquement, recherche de produits en temps réel, fiche produit en fenêtre modale et gestion du panier.</p>
+                                <div class="project-tech"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+                                <a href="Projets/Site e-commerce/index.html" target="_blank" rel="noopener noreferrer">Voir le projet</a>
                             </div>
                         </article>
                     </div>
@@ -1364,60 +1376,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         sections.forEach((section) => sectionObserver.observe(section));
-    }
-
-    // Form submission styling & modal logic
-    const contactForm = document.getElementById('contactForm');
-    const confirmationModal = document.getElementById('confirmationModal');
-    
-    if (contactForm && confirmationModal) {
-        contactForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const submitBtn = document.getElementById('submitBtn');
-            const submitText = document.getElementById('submitText');
-            
-            // Show loading state
-            let originalText = "";
-            if (submitBtn && submitText) {
-                originalText = submitText.innerHTML;
-                submitBtn.disabled = true;
-                submitBtn.style.opacity = '0.7';
-                submitText.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i> Envoi en cours...';
-            }
-            
-            // Attempt to send via EmailJS (if initialized / with correct IDs) or fallback to simulation
-            const emailjsPromise = new Promise((resolve) => {
-                if (window.emailjs && window.emailjs.sendForm) {
-                    window.emailjs.sendForm('service_placeholder', 'template_placeholder', contactForm)
-                        .then(() => {
-                            resolve();
-                        })
-                        .catch((err) => {
-                            console.warn("EmailJS call failed (likely due to placeholder IDs). Simulating success modal anyway.", err);
-                            setTimeout(resolve, 1500); // Simulate network delay
-                        });
-                } else {
-                    setTimeout(resolve, 1500); // Simulate network delay
-                }
-            });
-            
-            emailjsPromise.then(() => {
-                // Reset form fields
-                contactForm.reset();
-                
-                // Restore button state
-                if (submitBtn && submitText) {
-                    submitBtn.disabled = false;
-                    submitBtn.style.opacity = '1';
-                    submitText.innerHTML = originalText || 'Envoyer le message';
-                }
-                
-                // Open confirmation dialog
-                confirmationModal.classList.add('visible');
-                confirmationModal.setAttribute('aria-hidden', 'false');
-            });
-        });
     }
 });
 

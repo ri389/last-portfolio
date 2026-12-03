@@ -18,7 +18,7 @@ Portfolio personnel présentant mon parcours de développeur web, mes compétenc
 
 ## Projets web
 
-Les projets mis en avant sont Media Downloader (Node.js, PostgreSQL, yt-dlp et Docker) et le Quiz interactif (HTML, CSS et JavaScript).
+Les projets mis en avant sont Media Downloader (Node.js, PostgreSQL, yt-dlp et Docker), le Quiz interactif et la Boutique en ligne (HTML, CSS et JavaScript).
 
 ## Lancer le portfolio
 
