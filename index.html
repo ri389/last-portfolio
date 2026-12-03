@@ -178,6 +178,10 @@ select {
     color: var(--accent);
 }
 
+.nav-mobile-only {
+    display: none;
+}
+
 .nav-actions {
     display: flex;
     align-items: center;
@@ -662,6 +666,15 @@ select {
     font-weight: 600;
 }
 
+.project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 20px;
+}
+
+.project-actions a { margin-top: 0; }
+
 .contact-section {
     padding-bottom: 72px;
 }
@@ -1060,15 +1073,28 @@ select {
 }
 
 @media (max-width: 860px) {
+    .site-header {
+        height: 0;
+        border: 0;
+        background: transparent;
+        backdrop-filter: none;
+    }
+
     .header {
-        min-height: 76px;
+        width: auto;
+        min-height: 0;
+        margin: 0;
+    }
+
+    .logo {
+        display: none;
     }
 
     .nav-menu {
         position: fixed;
-        top: 76px;
-        left: 20px;
-        right: 20px;
+        top: 72px;
+        left: 12px;
+        right: 12px;
         padding: 22px;
         border-radius: 22px;
         background: rgba(20, 20, 20, 0.98);
@@ -1079,12 +1105,14 @@ select {
         gap: 16px;
         transform: translateY(-16px);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.25s ease, transform 0.25s ease;
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
     }
 
     .nav-menu.active {
         opacity: 1;
+        visibility: visible;
         transform: translateY(0);
         pointer-events: auto;
     }
@@ -1093,9 +1121,33 @@ select {
         display: none;
     }
 
-    .hamburger {
-        display: inline-flex;
+    .nav-mobile-only {
+        display: block;
+        width: 100%;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
     }
+
+    .nav-menu .nav-cv-download {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--accent);
+    }
+
+    .hamburger {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        z-index: 1001;
+        display: inline-flex;
+        border-color: var(--accent);
+        background: var(--accent);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+        backdrop-filter: none;
+    }
+
+    .hamburger span { background: #17150c; }
 
     .hamburger.active span:nth-child(1) {
         transform: translateY(7px) rotate(45deg);
@@ -1275,18 +1327,23 @@ select {
                     <span class="logo-mark">DA</span>
                     <span class="logo-text">Daril Arale</span>
                 </a>
-                <ul class="nav-menu">
+                <ul class="nav-menu" id="site-navigation">
                     <li><a href="#apropos">A propos</a></li>
                     <li><a href="#competences">Competences</a></li>
                     <li><a href="#parcours">Parcours</a></li>
                     <li><a href="#projets">Projets</a></li>
                     <li><a href="#contact">Contact</a></li>
+                    <li class="nav-mobile-only">
+                        <a href="Daril%20Arale%20%E2%80%93%20Curriculum%20Vitae%20final.pdf" download="Daril-Arale-CV.pdf" class="nav-cv-download">
+                            <i class="fas fa-download"></i> Télécharger mon CV
+                        </a>
+                    </li>
                 </ul>
                 <div class="nav-actions">
-                    <a href="cv.html" class="nav-link-secondary">
-                        <i class="fas fa-file-lines"></i> Voir mon CV
+                    <a href="Daril%20Arale%20%E2%80%93%20Curriculum%20Vitae%20final.pdf" download="Daril-Arale-CV.pdf" class="nav-link-secondary">
+                        <i class="fas fa-download"></i> Télécharger mon CV
                     </a>
-                    <button class="hamburger" type="button" aria-label="Ouvrir le menu">
+                    <button class="hamburger" type="button" aria-label="Ouvrir le menu" aria-controls="site-navigation" aria-expanded="false">
                         <span></span>
                         <span></span>
                         <span></span>
@@ -1506,7 +1563,10 @@ select {
                             <div class="tag-row">
                                 <span>Node.js</span><span>PostgreSQL</span><span>yt-dlp</span><span>Docker</span>
                             </div>
-                            <a href="https://github.com/ri389/Mediadownloader" target="_blank" rel="noopener noreferrer">Voir le code sur GitHub</a>
+                            <div class="project-actions">
+                                <a href="https://mediadownloader-production-02840165.up.railway.app/" target="_blank" rel="noopener noreferrer">Voir l’application en ligne <span aria-hidden="true">↗</span></a>
+                                <a href="https://github.com/ri389/Mediadownloader" target="_blank" rel="noopener noreferrer">Voir le code sur GitHub <span aria-hidden="true">↗</span></a>
+                            </div>
                         </article>
                         <article class="project-card reveal">
                             <div class="project-type">Expérience interactive</div>
@@ -1560,14 +1620,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (hamburger && navMenu) {
         hamburger.addEventListener('click', () => {
-            hamburger.classList.toggle('active');
-            navMenu.classList.toggle('active');
+            const isOpen = navMenu.classList.toggle('active');
+            hamburger.classList.toggle('active', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            hamburger.setAttribute('aria-label', isOpen ? 'Fermer le menu' : 'Ouvrir le menu');
         });
 
         navLinks.forEach((link) => {
             link.addEventListener('click', () => {
                 hamburger.classList.remove('active');
                 navMenu.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+                hamburger.setAttribute('aria-label', 'Ouvrir le menu');
             });
         });
     }

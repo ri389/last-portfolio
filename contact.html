@@ -1173,15 +1173,28 @@ select {
 }
 
 @media (max-width: 860px) {
+    .site-header {
+        height: 0;
+        border: 0;
+        background: transparent;
+        backdrop-filter: none;
+    }
+
     .header {
-        min-height: 76px;
+        width: auto;
+        min-height: 0;
+        margin: 0;
+    }
+
+    .logo {
+        display: none;
     }
 
     .nav-menu {
         position: fixed;
-        top: 76px;
-        left: 20px;
-        right: 20px;
+        top: 72px;
+        left: 12px;
+        right: 12px;
         padding: 22px;
         border-radius: 22px;
         background: rgba(20, 20, 20, 0.98);
@@ -1192,12 +1205,14 @@ select {
         gap: 16px;
         transform: translateY(-16px);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.25s ease, transform 0.25s ease;
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
     }
 
     .nav-menu.active {
         opacity: 1;
+        visibility: visible;
         transform: translateY(0);
         pointer-events: auto;
     }
@@ -1207,8 +1222,18 @@ select {
     }
 
     .hamburger {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        z-index: 1001;
         display: inline-flex;
+        border-color: var(--accent);
+        background: var(--accent);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+        backdrop-filter: none;
     }
+
+    .hamburger span { background: #17150c; }
 
     .hamburger.active span:nth-child(1) {
         transform: translateY(7px) rotate(45deg);
@@ -1378,12 +1403,13 @@ select {
                     <span class="logo-mark">DA</span>
                     <span class="logo-text">Daril Arale</span>
                 </a>
-                <ul class="nav-menu">
+                <ul class="nav-menu" id="site-navigation">
                     <li><a href="index.html">Accueil</a></li>
+                    <li><a href="projets.html">Projets</a></li>
                     <li><a href="contact.html" class="active">Contact</a></li>
                 </ul>
                 <div class="nav-actions">
-                    <button class="hamburger" type="button" aria-label="Ouvrir le menu">
+                    <button class="hamburger" type="button" aria-label="Ouvrir le menu" aria-controls="site-navigation" aria-expanded="false">
                         <span></span>
                         <span></span>
                         <span></span>
@@ -1660,14 +1686,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (hamburger && navMenu) {
         hamburger.addEventListener('click', () => {
-            hamburger.classList.toggle('active');
-            navMenu.classList.toggle('active');
+            const isOpen = navMenu.classList.toggle('active');
+            hamburger.classList.toggle('active', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            hamburger.setAttribute('aria-label', isOpen ? 'Fermer le menu' : 'Ouvrir le menu');
         });
 
         navLinks.forEach((link) => {
             link.addEventListener('click', () => {
                 hamburger.classList.remove('active');
                 navMenu.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+                hamburger.setAttribute('aria-label', 'Ouvrir le menu');
             });
         });
     }

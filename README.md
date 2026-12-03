@@ -6,7 +6,6 @@ Portfolio personnel présentant mon parcours de développeur web, mes compétenc
 
 - `index.html` : présentation, compétences, expériences et projets sélectionnés.
 - `projets.html` : galerie des projets web.
-- `cv.html` : CV détaillé.
 - `contact.html` : formulaire et coordonnées.
 
 ## Technologies
