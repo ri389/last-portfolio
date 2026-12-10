@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/((?!maintenance\\.html|favicon|apple-touch-icon).*)",
+      "destination": "/maintenance.html",
+      "permanent": false
+    }
+  ]
+}
