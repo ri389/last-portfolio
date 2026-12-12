@@ -5,6 +5,7 @@ import { techSchema, type Tech } from "./schema";
  * Tech badges, grouped by layer. `icon` is a simple-icons export name.
  * Logos come from simple-icons (CC0 collection); each brand keeps its own trademark
  * and guidelines: logos are shown unaltered, next to the name, never as endorsement.
+ * New logo: add its named import to src/lib/brand-icons.ts first.
  * TODO(daril): keep only what you master, add what is missing.
  */
 export const tech: readonly Tech[] = z.array(techSchema).parse([

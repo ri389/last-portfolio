@@ -3,6 +3,7 @@ import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Header } from "@/components/ui/Header";
 import { colors, cssVariables } from "@/design/tokens";
 import { t } from "@/i18n";
+import { personJsonLd, safeJson, siteDescription, siteTitle, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -20,8 +21,19 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Daril ARALE — Développeur fullstack",
-  description: "Portfolio de Daril ARALE, développeur fullstack à Cotonou.",
+  metadataBase: new URL(siteUrl),
+  title: { default: siteTitle, template: "%s" },
+  description: siteDescription,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    url: "/",
+    siteName: siteTitle,
+    title: siteTitle,
+    description: siteDescription,
+  },
+  twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription },
 };
 
 export const viewport: Viewport = {
@@ -34,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased`}>
       <head>
         <style>{cssVariables()}</style>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(personJsonLd()) }} />
       </head>
       <body>
         <a

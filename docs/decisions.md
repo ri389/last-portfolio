@@ -60,3 +60,18 @@ Each entry: context, options considered, decision and why. Newest at the bottom.
 | Showcase value | low | high: shows infra skills (layer 04) |
 
 - **Decision**: Vercel for the first online version (zero extra work, previews). Keep the app VPS-ready (`output: "standalone"`, Dockerfile) so moving to a VPS next to Vigie is a config change, not a rewrite.
+
+## D11 — Only the logos in use are bundled
+
+- **Context**: `import * as icons from "simple-icons"` in a client component shipped all 3,000+ logos (5.3 MB of JS) and cost ~250 ms of blocking time.
+- **Decision**: `src/lib/brand-icons.ts` re-exports the logos the site uses, by name; a unit test checks every `tech.ts` entry is registered there. Adding a tech = one import + one content line.
+
+## D12 — Lighthouse in CI: desktop profile, HTTPS audits skipped locally
+
+- **Context**: CI serves the build on `http://localhost`; the HTTPS audits fail there by construction, never in production.
+- **Decision**: `lighthouserc.json` skips `is-on-https` and `redirects-http`, runs 3 times per URL (`/rapide` and two case studies) and fails below 0.9 in any category. Desktop profile for now; a mobile run is added with the 3D step, where it matters most. Reports are uploaded as a CI artifact.
+
+## D13 — OG images use the default font
+
+- **Context**: `ImageResponse` needs font files to use Space Grotesk; fetching them at build time adds a network dependency.
+- **Decision**: default sans-serif for now. To be revisited by bundling the TTF in `src/assets/fonts` if the cards need to match the site exactly.

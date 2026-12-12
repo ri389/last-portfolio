@@ -1,6 +1,4 @@
-import * as icons from "simple-icons";
-
-type SimpleIcon = { title: string; path: string; hex: string };
+import { brandIcons, isBrandIconName } from "@/lib/brand-icons";
 
 /** Official brand logo from simple-icons, rendered inline. Decorative: the name is always shown as text. */
 export function BrandIcon({
@@ -15,8 +13,8 @@ export function BrandIcon({
   /** Use the brand's own colour instead of currentColor. */
   brandColor?: boolean;
 }) {
-  const icon = (icons as unknown as Record<string, SimpleIcon | undefined>)[name];
-  if (!icon) return null;
+  if (!isBrandIconName(name)) return null;
+  const icon = brandIcons[name];
   return (
     <svg
       role="presentation"
