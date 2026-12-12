@@ -84,3 +84,16 @@ Each entry: context, options considered, decision and why. Newest at the bottom.
 - **Culling**: each scene declares its path range and is hidden (and stops animating) when the camera is away.
 - **Lint**: `react-hooks/immutability` is off in `src/components/three/` only, because mutating three.js objects in `useFrame` is how R3F is meant to be used.
 - **Accessibility**: inactive panels are only faded (still in the accessibility tree); focusing one moves the camera to its stop; in-page anchors (#projets, #contact) travel instead of jumping.
+- **Particles on the GPU**: flows, pulses and LEDs move in vertex shaders that read the camera path from a float texture; the CPU only updates a `time` uniform.
+- **Depth gauge**: shows distance travelled along the path (0 → 2 400 m), so it keeps growing in the flat bottom corridor.
+
+## D15 — Real 404 for unknown case studies
+
+- **Context**: with Cache Components, the first visit to a slug not returned by `generateStaticParams` streams the prerendered shell with a `200`; `notFound()` then only adds `noindex` (a "soft 404"). Later visits get the cached 404, so the bug only showed on a fresh server.
+- **Options**: accept the soft 404 (Next's documented default); `ensureStatic`; check the slug in Proxy before rendering.
+- **Decision**: `src/proxy.ts`, limited to `/projets/:slug`, rewrites unknown slugs to an unmatched path so Next serves `not-found.tsx` with a `404`. The check is an in-memory list lookup. `notFound()` stays in the page as a second guard.
+
+## D16 — 3D project panels are decorative
+
+- **Context**: the brief asks for a 3D panel per project and floating tech logos.
+- **Decision**: each project stop shows a canvas-drawn panel (name, status, tagline) and the layer's official logos, placed in the camera's view: right of the HTML panel on desktop, in the strip above it on portrait screens. The canvas sits under the HTML and is `aria-hidden`, so the real, keyboard-reachable link stays the HTML "Lire l'étude de cas". Logos too dark for the background (Next.js, Three.js) are drawn monochrome in the ink colour, which their guidelines allow.

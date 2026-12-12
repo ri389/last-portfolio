@@ -1,5 +1,5 @@
 import { CatmullRomCurve3, Vector3 } from "three";
-import type { Stops } from "../journey/journey-math";
+import { smoothstep, type Stops } from "../journey/journey-math";
 
 /**
  * Camera path of the descent (from docs/prototype): surface screen → frontend corridor →
@@ -79,4 +79,26 @@ export function getCameraPath(): CameraPath {
     floorY: -49.4,
   };
   return cached;
+}
+
+const roomLook = new Vector3();
+const ROOM_LOOK_OFFSET = new Vector3(0, 0.4, -8);
+
+/**
+ * Turns the look target towards the infra room, then the contact wall, near the bottom
+ * (prototype timing). Shared by the camera rig and anything placed in front of the camera.
+ */
+export function blendLook(path: CameraPath, u: number, look: Vector3): Vector3 {
+  const { U } = path;
+  if (u > U(0.93) && u < U(0.99)) {
+    const f = smoothstep((u - U(0.93)) / U(0.03)) * (1 - smoothstep((u - U(0.97)) / U(0.02)));
+    look.lerp(roomLook.copy(path.roomEnd).add(ROOM_LOOK_OFFSET), f);
+  }
+  if (u > 0.95) look.lerp(path.wall, smoothstep((u - 0.95) / 0.03));
+  return look;
+}
+
+/** Where the camera looks at position u, without pointer parallax. */
+export function lookTarget(path: CameraPath, u: number, out: Vector3): Vector3 {
+  return blendLook(path, u, out.copy(path.points[path.index(Math.min(1, u + 0.025))]!));
 }

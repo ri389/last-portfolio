@@ -8,6 +8,7 @@ import { journey, useJourney } from "../journey/store";
 import { CameraRig } from "./CameraRig";
 import { Dust } from "./scenes/Dust";
 import { Portals } from "./scenes/Portals";
+import { ProjectPanels } from "./scenes/ProjectPanels";
 import { ApiTunnel } from "./scenes/ApiTunnel";
 import { BottomWall } from "./scenes/BottomWall";
 import { DataNetwork } from "./scenes/DataNetwork";
@@ -54,6 +55,7 @@ export default function Experience() {
         <DataNetwork nodes={settings.nodes} pulses={settings.pulses} animate={!reducedMotion} />
         <InfraRoom animate={!reducedMotion} />
         <BottomWall fontsReady={fontsReady} />
+        <ProjectPanels fontsReady={fontsReady} animate={!reducedMotion} />
       </Canvas>
     </div>
   );

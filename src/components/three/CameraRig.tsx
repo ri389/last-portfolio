@@ -4,9 +4,9 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Color, Fog, PerspectiveCamera, Vector3 } from "three";
 import { colors } from "@/design/tokens";
-import { colorsAt, rgbString, smoothstep, stationState } from "../journey/journey-math";
+import { colorsAt, rgbString, stationState } from "../journey/journey-math";
 import { journey, scroll } from "../journey/store";
-import { getCameraPath } from "./path";
+import { blendLook, getCameraPath } from "./path";
 import { rig } from "./rig-state";
 
 const DEPTH_METERS = 2400;
@@ -16,8 +16,6 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   const path = getCameraPath();
   const { camera, scene, size, pointer } = useThree();
   const look = useMemo(() => new Vector3(), []);
-  const tmp = useMemo(() => new Vector3(), []);
-  const tmp2 = useMemo(() => new Vector3(), []);
   const parallax = useRef({ x: 0, y: 0 });
   const last = useRef({ accent: "", depth: "" });
   const firstFrame = useRef(true);
@@ -49,13 +47,8 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
     const li = path.index(Math.min(1, cu + 0.025));
     look.copy(path.points[li]!).addScaledVector(path.sides[li]!, p.x * 3).addScaledVector(path.ups[li]!, -p.y * 2);
 
-    // Entering the infra room, then turning to face the contact wall (prototype timing).
-    const { U } = path;
-    if (cu > U(0.93) && cu < U(0.99)) {
-      const f = smoothstep((cu - U(0.93)) / U(0.03)) * (1 - smoothstep((cu - U(0.97)) / U(0.02)));
-      look.lerp(tmp2.copy(path.roomEnd).add(tmp.set(0, 0.4, -8)), f);
-    }
-    if (cu > 0.95) look.lerp(path.wall, smoothstep((cu - 0.95) / 0.03));
+    // Entering the infra room, then turning to face the contact wall.
+    blendLook(path, cu, look);
     camera.lookAt(look);
 
     const { bg, accent } = colorsAt(cu, path.stops);
