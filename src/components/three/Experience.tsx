@@ -8,6 +8,7 @@ import { journey, useJourney } from "../journey/store";
 import { CameraRig } from "./CameraRig";
 import { Dust } from "./scenes/Dust";
 import { Portals } from "./scenes/Portals";
+import { FrontendCorridor } from "./scenes/FrontendCorridor";
 import { SurfaceScreen } from "./scenes/SurfaceScreen";
 
 const lower: Record<QualityTier, QualityTier> = { high: "medium", medium: "low", low: "low" };
@@ -44,6 +45,7 @@ export default function Experience() {
         <Suspense fallback={null}>
           <SurfaceScreen animate={!reducedMotion} />
         </Suspense>
+        <FrontendCorridor count={settings.components} />
       </Canvas>
     </div>
   );
