@@ -29,7 +29,8 @@ export function parseEnv(source: Record<string, string | undefined>): ServerEnv 
     throw new Error(`Invalid environment variables:\n${issues}\nSee .env.example.`);
   }
   const env = result.data;
-  if (env.NODE_ENV === "production" && (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL)) {
+  const building = source.NEXT_PHASE === "phase-production-build";
+  if (!building && env.NODE_ENV === "production" && !isMailConfigured(env)) {
     console.warn(
       "[env] RESEND_API_KEY or CONTACT_TO_EMAIL is missing: the contact form will answer 503.",
     );
@@ -40,5 +41,6 @@ export function parseEnv(source: Record<string, string | undefined>): ServerEnv 
 export const env = parseEnv(process.env);
 
 /** True when the contact form can actually send email. */
-export const isMailConfigured = (e: ServerEnv = env): boolean =>
-  Boolean(e.RESEND_API_KEY && e.CONTACT_TO_EMAIL);
+export function isMailConfigured(e: ServerEnv = env): boolean {
+  return Boolean(e.RESEND_API_KEY && e.CONTACT_TO_EMAIL);
+}

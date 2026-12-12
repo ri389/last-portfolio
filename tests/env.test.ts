@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isMailConfigured, parseEnv } from "@/lib/env";
 
 describe("parseEnv", () => {
@@ -16,5 +16,13 @@ describe("parseEnv", () => {
   it("detects a complete mail configuration", () => {
     const env = parseEnv({ RESEND_API_KEY: "re_x", CONTACT_TO_EMAIL: "me@example.com", NODE_ENV: "test" });
     expect(isMailConfigured(env)).toBe(true);
+  });
+});
+
+describe("parseEnv in production", () => {
+  it("warns (and does not crash) when mail is not configured", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(() => parseEnv({ NODE_ENV: "production" })).not.toThrow();
+    expect(warn).toHaveBeenCalledOnce();
   });
 });
