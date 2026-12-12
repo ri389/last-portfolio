@@ -195,6 +195,15 @@ html.journey-3d .journey-wall .glass {
     bottom: 84px;
   }
 
+  /* Leave room for the 3D screen above: the summary stays in the fast version. */
+  html.journey-3d .journey-hero .hero-summary {
+    display: none;
+  }
+
+  html.journey-3d .journey-hero h1 {
+    font-size: clamp(40px, 11vw, 56px);
+  }
+
   html.journey-3d .journey-wall,
   html.journey-3d .journey-wall[data-active="true"] {
     left: 16px;

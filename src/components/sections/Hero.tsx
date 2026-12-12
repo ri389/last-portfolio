@@ -42,7 +42,7 @@ export function Hero() {
         </div>
       </div>
 
-      <p className="m-0 mt-8 max-w-[60ch] text-[19px] text-body">{profile.summary}</p>
+      <p className="hero-summary m-0 mt-8 max-w-[60ch] text-[19px] text-body">{profile.summary}</p>
 
       <div className="mt-8 flex flex-wrap gap-2.5">
         <a href="#projets" className={buttonClass("primary")}>

@@ -2,12 +2,13 @@
 
 import { AdaptiveDpr, PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { qualitySettings, type QualityTier } from "../journey/capabilities";
 import { journey, useJourney } from "../journey/store";
 import { CameraRig } from "./CameraRig";
 import { Dust } from "./scenes/Dust";
 import { Portals } from "./scenes/Portals";
+import { SurfaceScreen } from "./scenes/SurfaceScreen";
 
 const lower: Record<QualityTier, QualityTier> = { high: "medium", medium: "low", low: "low" };
 
@@ -40,6 +41,9 @@ export default function Experience() {
         <CameraRig reducedMotion={reducedMotion} />
         <Dust count={settings.dust} />
         <Portals fontsReady={fontsReady} />
+        <Suspense fallback={null}>
+          <SurfaceScreen animate={!reducedMotion} />
+        </Suspense>
       </Canvas>
     </div>
   );

@@ -17,16 +17,16 @@ export function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line/50 bg-bg/70 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-[max(4vw,16px)] py-3">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-[max(4vw,12px)] py-3">
         <Link href="/" className="whitespace-nowrap text-[15px] font-medium text-ink no-underline">
           {fullName}
           <span className="hidden font-normal text-muted sm:inline"> · {profile.title.toLowerCase()}</span>
         </Link>
 
         <nav aria-label={t.nav.label}>
-          <ul className="m-0 flex list-none items-center gap-1.5 p-0 sm:gap-2">
+          <ul className="m-0 flex list-none items-center gap-1 p-0 sm:gap-2">
             <li>
-              <Link href={`${prefix}#projets`} className={buttonClass("ghost", "px-3 sm:px-[18px]")}>
+              <Link href={`${prefix}#projets`} className={buttonClass("ghost", "px-2.5 sm:px-[18px]")}>
                 {t.nav.projects}
               </Link>
             </li>
@@ -34,13 +34,11 @@ export function Header() {
               <a
                 href={profile.cv.href}
                 download={profile.cv.fileName}
-                className={buttonClass("ghost", "px-3 sm:px-[18px]")}
+                className={buttonClass("ghost", "px-2.5 sm:px-[18px]")}
               >
                 <DownloadIcon />
-                <span>
-                  {t.nav.cv}
-                  <span className="sr-only"> (PDF)</span>
-                </span>
+                <span className="max-[440px]:sr-only">{t.nav.cv}</span>
+                <span className="sr-only"> (PDF)</span>
               </a>
             </li>
             <li>
@@ -48,7 +46,7 @@ export function Header() {
                 href={profile.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClass("ghost", "px-3 sm:px-[18px]")}
+                className={buttonClass("ghost", "px-2.5 sm:px-[18px]")}
               >
                 <BrandIcon name="siGithub" />
                 <span className="sr-only sm:not-sr-only">{t.nav.github}</span>
@@ -69,7 +67,7 @@ export function Header() {
               </li>
             ) : null}
             <li>
-              <Link href={`${prefix}#contact`} className={buttonClass("primary", "px-3 sm:px-[18px]")}>
+              <Link href={`${prefix}#contact`} className={buttonClass("primary", "px-2.5 sm:px-[18px]")}>
                 {t.nav.contact}
               </Link>
             </li>
