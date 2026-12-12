@@ -8,6 +8,7 @@ import { journey, useJourney } from "../journey/store";
 import { CameraRig } from "./CameraRig";
 import { Dust } from "./scenes/Dust";
 import { Portals } from "./scenes/Portals";
+import { ApiTunnel } from "./scenes/ApiTunnel";
 import { FrontendCorridor } from "./scenes/FrontendCorridor";
 import { SurfaceScreen } from "./scenes/SurfaceScreen";
 
@@ -46,6 +47,7 @@ export default function Experience() {
           <SurfaceScreen animate={!reducedMotion} />
         </Suspense>
         <FrontendCorridor count={settings.components} />
+        <ApiTunnel flows={settings.flows} animate={!reducedMotion} />
       </Canvas>
     </div>
   );
