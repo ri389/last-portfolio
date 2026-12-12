@@ -11,6 +11,7 @@ import { Portals } from "./scenes/Portals";
 import { ApiTunnel } from "./scenes/ApiTunnel";
 import { DataNetwork } from "./scenes/DataNetwork";
 import { FrontendCorridor } from "./scenes/FrontendCorridor";
+import { InfraRoom } from "./scenes/InfraRoom";
 import { SurfaceScreen } from "./scenes/SurfaceScreen";
 
 const lower: Record<QualityTier, QualityTier> = { high: "medium", medium: "low", low: "low" };
@@ -50,6 +51,7 @@ export default function Experience() {
         <FrontendCorridor count={settings.components} />
         <ApiTunnel flows={settings.flows} animate={!reducedMotion} />
         <DataNetwork nodes={settings.nodes} pulses={settings.pulses} animate={!reducedMotion} />
+        <InfraRoom animate={!reducedMotion} />
       </Canvas>
     </div>
   );
