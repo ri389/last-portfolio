@@ -165,8 +165,10 @@ html.journey-3d .journey-hero img {
 
 html.journey-3d .journey-wall {
   left: 50%;
+  /* Centred in the space below the fixed header. */
+  top: calc(50% + 34px);
   width: min(520px, calc(100vw - 32px));
-  max-height: calc(100vh - 100px);
+  max-height: calc(100vh - 116px);
   transform: translate(-50%, -44%);
 }
 
@@ -176,6 +178,17 @@ html.journey-3d .journey-wall[data-active="true"] {
 
 html.journey-3d .journey-wall .glass {
   background: rgba(6, 10, 22, 0.86);
+}
+
+/* Keep the whole form visible on short desktop viewports. */
+@media (min-width: 901px) and (max-height: 820px) {
+  html.journey-3d .journey-wall h2 {
+    font-size: 30px;
+  }
+
+  html.journey-3d .journey-wall textarea {
+    height: 84px;
+  }
 }
 
 @media (max-width: 900px) {

@@ -9,6 +9,8 @@ import { journey, scroll } from "../journey/store";
 import { getCameraPath } from "./path";
 import { rig } from "./rig-state";
 
+const DEPTH_METERS = 2400;
+
 /** Moves the camera along the path from scroll progress, with pointer parallax and colour drift. */
 export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   const path = getCameraPath();
@@ -66,7 +68,8 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
       document.documentElement.style.setProperty("--bg", rgbString(bg));
     }
 
-    const depth = `−${Math.max(0, Math.round((path.points[0]!.y - camera.position.y) * 44)).toLocaleString("fr-FR")} m`;
+    // Distance travelled along the path, so the gauge keeps growing in the flat bottom corridor.
+    const depth = `−${Math.round(cu * DEPTH_METERS).toLocaleString("fr-FR")} m`;
     if (depth !== last.current.depth) {
       last.current.depth = depth;
       const el = document.getElementById("journey-depth");
