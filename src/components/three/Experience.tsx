@@ -9,6 +9,7 @@ import { CameraRig } from "./CameraRig";
 import { Dust } from "./scenes/Dust";
 import { Portals } from "./scenes/Portals";
 import { ApiTunnel } from "./scenes/ApiTunnel";
+import { DataNetwork } from "./scenes/DataNetwork";
 import { FrontendCorridor } from "./scenes/FrontendCorridor";
 import { SurfaceScreen } from "./scenes/SurfaceScreen";
 
@@ -48,6 +49,7 @@ export default function Experience() {
         </Suspense>
         <FrontendCorridor count={settings.components} />
         <ApiTunnel flows={settings.flows} animate={!reducedMotion} />
+        <DataNetwork nodes={settings.nodes} pulses={settings.pulses} animate={!reducedMotion} />
       </Canvas>
     </div>
   );
