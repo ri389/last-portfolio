@@ -25,6 +25,11 @@ describe("contactSchema", () => {
     expect(r.success && r.data.name).toBe("Awa");
   });
 
+  it("trims the email before checking its format", () => {
+    const r = contactSchema.safeParse({ ...valid, email: "  awa@example.com " });
+    expect(r.success && r.data.email).toBe("awa@example.com");
+  });
+
   it("rejects short messages and bad emails with French messages", () => {
     const r = contactSchema.safeParse({ name: "", email: "nope", message: "court" });
     expect(r.success).toBe(false);

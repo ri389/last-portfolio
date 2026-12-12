@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { projectSchema, type Project } from "./schema";
 
 /**

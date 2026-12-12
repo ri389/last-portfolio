@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { t } from "@/i18n";
 
 /** Shared by the form (client) and /api/contact (server). */
@@ -9,21 +9,25 @@ export const MESSAGE_MAX = 5000;
 export const HONEYPOT_FIELD = "website";
 
 export const contactSchema = z.object({
-  name: z.string().trim().min(1, t.contact.errors.name).max(120, t.contact.errors.name),
-  email: z.string().trim().pipe(z.email(t.contact.errors.email)).pipe(z.string().max(254, t.contact.errors.email)),
+  name: z.string().check(z.trim(), z.minLength(1, t.contact.errors.name), z.maxLength(120, t.contact.errors.name)),
+  email: z
+    .string()
+    .check(z.trim(), z.email(t.contact.errors.email), z.maxLength(254, t.contact.errors.email)),
   message: z
     .string()
-    .trim()
-    .min(MESSAGE_MIN, t.contact.errors.messageShort)
-    .max(MESSAGE_MAX, t.contact.errors.messageLong),
-  [HONEYPOT_FIELD]: z.string().optional(),
+    .check(
+      z.trim(),
+      z.minLength(MESSAGE_MIN, t.contact.errors.messageShort),
+      z.maxLength(MESSAGE_MAX, t.contact.errors.messageLong),
+    ),
+  [HONEYPOT_FIELD]: z.optional(z.string()),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
 export type ContactField = "name" | "email" | "message";
 
 /** First error message per field, for inline display. */
-export function fieldErrors(error: z.ZodError): Partial<Record<ContactField, string>> {
+export function fieldErrors(error: z.core.$ZodError): Partial<Record<ContactField, string>> {
   const out: Partial<Record<ContactField, string>> = {};
   for (const issue of error.issues) {
     const key = issue.path[0];

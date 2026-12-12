@@ -1,8 +1,8 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { layerSchema, type Layer } from "./schema";
 
 /** The six stops of the descent, in order. Copy adapted from docs/prototype. */
-export const layers: readonly Layer[] = z.array(layerSchema).length(6).parse([
+export const layers: readonly Layer[] = z.array(layerSchema).check(z.length(6)).parse([
   {
     id: "surface",
     index: 0,
