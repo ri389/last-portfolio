@@ -77,6 +77,8 @@ Each step: tests green → one clear commit → short summary.
 | 7–12 | Scenes | 00 surface (screen + hologram), 01 frontend, 02 api, 03 data, 04 infra, 05 bottom (wall + contact) — one per commit |
 | 13 | Polish | project panels in 3D, tech badges in 3D, mobile tuning, Lighthouse pass |
 
+**Status (2026-12-12)**: steps 0–13 done on `v2`, CI green (desktop and mobile Lighthouse ≥ 0.94). Waiting on: public email, LinkedIn URL, Resend key and recipient, production domain, real project and case-study content, and the go for the production deploy (merge `v2` → `main`).
+
 ## 5. Branching and deployment
 
 - Work happens on branch `v2`. `main` keeps serving the maintenance page. The old static site is tagged `v1-static`.
