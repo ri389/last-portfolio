@@ -91,3 +91,116 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ───────────── Journey (home) ─────────────
+ * Default: a normal, readable page (fast layout).
+ * html.journey-3d: the 3D canvas runs; sections become the panel of their stop.
+ * Inactive panels stay in the accessibility tree (opacity only); focusing one moves the camera there.
+ */
+.journey-main {
+  margin: 0 auto;
+  max-width: 920px;
+  padding: 0 max(5vw, 16px) 40px;
+}
+
+.journey-layer,
+.journey-wall {
+  padding-block: 28px;
+}
+
+.journey-spacer {
+  display: none;
+}
+
+html.journey-3d .journey-spacer {
+  display: block;
+  height: 1100vh;
+}
+
+html.journey-3d .journey-footer {
+  display: none;
+}
+
+html.journey-3d .journey-main {
+  max-width: none;
+  padding: 0;
+}
+
+html.journey-3d .journey-panel {
+  position: fixed;
+  z-index: 3;
+  left: max(4vw, 16px);
+  top: 50%;
+  width: min(470px, calc(100vw - 32px));
+  max-height: calc(100vh - 170px);
+  overflow: auto;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-44%) translateX(-14px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  scrollbar-width: thin;
+}
+
+html.journey-3d .journey-panel[data-active="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%);
+}
+
+html.journey-3d .journey-hero {
+  width: min(600px, 46vw);
+  max-height: none;
+  overflow: visible;
+}
+
+html.journey-3d .journey-hero section {
+  padding: 0;
+}
+
+/* The portrait is shown as a hologram in the 3D screen. */
+html.journey-3d .journey-hero img {
+  display: none;
+}
+
+html.journey-3d .journey-wall {
+  left: 50%;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 100px);
+  transform: translate(-50%, -44%);
+}
+
+html.journey-3d .journey-wall[data-active="true"] {
+  transform: translate(-50%, -50%);
+}
+
+html.journey-3d .journey-wall .glass {
+  background: rgba(6, 10, 22, 0.86);
+}
+
+@media (max-width: 900px) {
+  html.journey-3d .journey-panel {
+    top: auto;
+    bottom: 76px;
+    max-height: 52vh;
+    transform: translateY(12px);
+  }
+
+  html.journey-3d .journey-panel[data-active="true"] {
+    transform: none;
+  }
+
+  html.journey-3d .journey-hero {
+    width: calc(100vw - 32px);
+    bottom: 84px;
+  }
+
+  html.journey-3d .journey-wall,
+  html.journey-3d .journey-wall[data-active="true"] {
+    left: 16px;
+    top: 76px;
+    bottom: 76px;
+    max-height: none;
+    transform: none;
+  }
+}

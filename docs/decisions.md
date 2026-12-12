@@ -75,3 +75,12 @@ Each entry: context, options considered, decision and why. Newest at the bottom.
 
 - **Context**: `ImageResponse` needs font files to use Space Grotesk; fetching them at build time adds a network dependency.
 - **Decision**: default sans-serif for now. To be revisited by bundling the TTF in `src/assets/fonts` if the cards need to match the site exactly.
+
+## D14 — 3D runtime: R3F, staged loading, quality tiers
+
+- **Lazy by construction**: `/` server-renders the full content. `JourneyEnhancer` decides on the client (`decideMode`, unit tested): no WebGL, reduced motion, Save-Data or a very weak device → the page stays in its readable layout; a toggle lets the visitor switch either way and the choice is remembered. Otherwise the scroll driver (Lenis + ScrollTrigger) and, when the browser is idle, the R3F canvas are imported.
+- **Real progress**: the status pill moves through measured stages — module loaded (40 %), web fonts ready (60 %), WebGL context created (80 %), first frame rendered (100 %). No fake timer.
+- **Quality**: three tiers set DPR range, antialiasing and particle counts; drei `PerformanceMonitor` drops a tier when the frame rate declines, `AdaptiveDpr` lowers resolution during movement.
+- **Culling**: each scene declares its path range and is hidden (and stops animating) when the camera is away.
+- **Lint**: `react-hooks/immutability` is off in `src/components/three/` only, because mutating three.js objects in `useFrame` is how R3F is meant to be used.
+- **Accessibility**: inactive panels are only faded (still in the accessibility tree); focusing one moves the camera to its stop; in-page anchors (#projets, #contact) travel instead of jumping.

@@ -1,6 +1,6 @@
-import { QuickView } from "@/components/sections/QuickView";
+import { Journey } from "@/components/journey/Journey";
 
-/** Home. Fast layout for now; the immersive journey is layered on top in a later step. */
+/** Home: the descent through the stack, on top of a complete HTML page. */
 export default function HomePage() {
-  return <QuickView />;
+  return <Journey />;
 }
