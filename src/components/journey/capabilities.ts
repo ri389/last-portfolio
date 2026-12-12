@@ -10,6 +10,8 @@ export type ModeDecision = { mode: "immersive"; tier: QualityTier } | { mode: "q
 
 export interface Environment {
   webgl: boolean;
+  /** WebGL runs on the CPU (SwiftShader, llvmpipe…): technically there, far too slow for the scenes. */
+  softwareGL?: boolean;
   reducedMotion: boolean;
   saveData: boolean;
   /** navigator.deviceMemory in GB (Chromium only). */
@@ -25,7 +27,10 @@ export function decideMode(env: Environment): ModeDecision {
   if (!env.webgl) return { mode: "quick", reason: "no-webgl" };
   if (env.preference === "quick") return { mode: "quick", reason: "user-choice" };
 
-  const lowEnd = (env.deviceMemory !== undefined && env.deviceMemory < 2) || (env.cores !== undefined && env.cores < 2);
+  const lowEnd =
+    Boolean(env.softwareGL) ||
+    (env.deviceMemory !== undefined && env.deviceMemory < 2) ||
+    (env.cores !== undefined && env.cores < 2);
   // An explicit request for the 3D wins over automatic signals (but not over missing WebGL).
   if (env.preference !== "immersive") {
     if (env.reducedMotion) return { mode: "quick", reason: "reduced-motion" };
@@ -58,22 +63,26 @@ export function writePreference(value: "quick" | "immersive") {
   }
 }
 
-function hasWebGL(): boolean {
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render driver/i;
+
+function probeWebGL(): { webgl: boolean; softwareGL: boolean } {
   try {
     const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
-    const ok = Boolean(gl);
-    (gl as WebGLRenderingContext | null)?.getExtension("WEBGL_lose_context")?.loseContext();
-    return ok;
+    const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return { webgl: false, softwareGL: false };
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return { webgl: true, softwareGL: SOFTWARE_RENDERER.test(renderer) };
   } catch {
-    return false;
+    return { webgl: false, softwareGL: false };
   }
 }
 
 export function probeEnvironment(): Environment {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   return {
-    webgl: hasWebGL(),
+    ...probeWebGL(),
     reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     saveData: Boolean(nav.connection?.saveData),
     deviceMemory: nav.deviceMemory,

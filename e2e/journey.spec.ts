@@ -1,4 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Headless browsers render WebGL on the CPU, which the site treats as a weak device and
+ * answers with the fast version. These tests ask for the 3D explicitly, like the toggle does.
+ */
+const askForImmersive = (page: Page) =>
+  page.addInitScript(() => {
+    if (!localStorage.getItem("journey-mode")) localStorage.setItem("journey-mode", "immersive");
+  });
 
 test.describe("3D journey", () => {
   test("falls back to the readable page when reduced motion is requested", async ({ page }) => {
@@ -12,6 +21,7 @@ test.describe("3D journey", () => {
 
   test("keeps the first screen usable while the 3D loads, then travels with the gauge", async ({ page, isMobile }) => {
     test.slow();
+    await askForImmersive(page);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Daril ARALE" })).toBeInViewport();
     await expect(page.locator("html.journey-3d")).toHaveCount(1);
@@ -29,6 +39,7 @@ test.describe("3D journey", () => {
   test("focusing the contact form travels to the bottom", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard scenario");
     test.slow();
+    await askForImmersive(page);
     await page.goto("/");
     await expect(page.locator("canvas")).toHaveCount(1, { timeout: 30_000 });
     await page.getByLabel("Ton nom").focus();
@@ -36,6 +47,7 @@ test.describe("3D journey", () => {
   });
 
   test("switching to the fast version is remembered", async ({ page }) => {
+    await askForImmersive(page);
     await page.goto("/");
     await page.getByRole("navigation", { name: "Couches du site" }).getByRole("button", { name: "Version rapide" }).click();
     await expect(page.locator("html.journey-3d")).toHaveCount(0);

@@ -17,6 +17,7 @@ describe("decideMode", () => {
     [{ reducedMotion: true }, "reduced-motion"],
     [{ saveData: true }, "save-data"],
     [{ deviceMemory: 1 }, "low-end"],
+    [{ softwareGL: true }, "low-end"],
     [{ preference: "quick" as const }, "user-choice"],
   ])("falls back to the fast version (%o)", (patch, reason) => {
     expect(decideMode({ ...desktop, ...patch })).toEqual({ mode: "quick", reason });
