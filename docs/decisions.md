@@ -97,3 +97,11 @@ Each entry: context, options considered, decision and why. Newest at the bottom.
 
 - **Context**: the brief asks for a 3D panel per project and floating tech logos.
 - **Decision**: each project stop shows a canvas-drawn panel (name, status, tagline) and the layer's official logos, placed in the camera's view: right of the HTML panel on desktop, in the strip above it on portrait screens. The canvas sits under the HTML and is `aria-hidden`, so the real, keyboard-reachable link stays the HTML "Lire l'étude de cas". Logos too dark for the background (Next.js, Three.js) are drawn monochrome in the ink colour, which their guidelines allow.
+
+## D17 — Mobile performance: measured in CI, smaller client validator
+
+- **Context**: a local mobile Lighthouse run (Moto G emulation, 4× CPU) scored 0.7–0.8 on `/rapide` and case studies. Local runs are unreliable on the dev machine: an antivirus injects a 190 KB render-blocking script, and scores swing ±0.1 between runs. Observed LCP equals FCP (~0.6 s); the simulated LCP (3.7 s) comes from Lantern counting async JS.
+- **Decisions**:
+  - Content and contact schemas use `zod/mini` (the client validator chunk drops from ~107 KB to ~63 KB raw). Server-only env validation keeps full `zod`.
+  - A software WebGL renderer (SwiftShader, llvmpipe) counts as a weak device → fast version by default; the toggle can still force the 3D.
+  - CI adds a mobile Lighthouse pass (`lighthouserc.mobile.json`: `/`, `/rapide`, a case study). Accessibility, best practices and SEO block below 0.9; performance is a warning until clean CI numbers exist, then it becomes blocking.

@@ -74,9 +74,17 @@ UI strings are in [`src/i18n/fr.ts`](src/i18n/fr.ts); the structure is ready for
 | `/api/contact` | `POST` contact form |
 | `/api/health` | health check for monitoring (Vigie) |
 
+Unknown `/projets/*` slugs are answered with a real `404` by [`src/proxy.ts`](src/proxy.ts) (see D15).
+
+## 3D journey
+
+One scene per layer in [`src/components/three/scenes/`](src/components/three/scenes/), all following the camera path in [`path.ts`](src/components/three/path.ts). The canvas loads after the HTML is interactive and is skipped on reduced motion, Save-Data, missing or software-only WebGL and very weak devices; the "Version immersive" / "Version rapide" toggle overrides the automatic choice and is remembered. Project panels and tech logos in 3D read the same content files as the HTML. Details in [`docs/decisions.md`](docs/decisions.md) (D14, D16, D17).
+
 ## CI and deployment
 
-GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs lint, types, unit tests and build, then the Playwright suite and Lighthouse (each category must stay at 0.9 or above).
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs lint, types, unit tests and build, then the Playwright suite and Lighthouse: desktop (every category must stay at 0.9 or above) and mobile (accessibility, best practices and SEO blocking at 0.9, performance reported as a warning for now).
+
+Headless browsers render WebGL in software, so the 3D e2e tests ask for the immersive mode explicitly (see `e2e/journey.spec.ts`).
 
 Deployment options are compared in [`docs/decisions.md`](docs/decisions.md) (D10). The site runs on Vercel as is; the [`Dockerfile`](Dockerfile) builds a standalone image for a VPS:
 
