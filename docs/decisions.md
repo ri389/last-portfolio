@@ -104,4 +104,4 @@ Each entry: context, options considered, decision and why. Newest at the bottom.
 - **Decisions**:
   - Content and contact schemas use `zod/mini` (the client validator chunk drops from ~107 KB to ~63 KB raw). Server-only env validation keeps full `zod`.
   - A software WebGL renderer (SwiftShader, llvmpipe) counts as a weak device → fast version by default; the toggle can still force the 3D.
-  - CI adds a mobile Lighthouse pass (`lighthouserc.mobile.json`: `/`, `/rapide`, a case study). Accessibility, best practices and SEO block below 0.9; performance is a warning until clean CI numbers exist, then it becomes blocking.
+  - CI adds a mobile Lighthouse pass (`lighthouserc.mobile.json`: `/`, `/rapide`, a case study). Every category blocks below 0.9. First clean CI run (Ubuntu runner): performance 0.94–0.95 on `/` (fast layout, software WebGL), 0.97–0.98 on a case study, 0.96–0.99 on `/rapide`; 1.0 elsewhere. Desktop: 1.0 everywhere.

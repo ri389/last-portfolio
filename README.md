@@ -82,7 +82,7 @@ One scene per layer in [`src/components/three/scenes/`](src/components/three/sce
 
 ## CI and deployment
 
-GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs lint, types, unit tests and build, then the Playwright suite and Lighthouse: desktop (every category must stay at 0.9 or above) and mobile (accessibility, best practices and SEO blocking at 0.9, performance reported as a warning for now).
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs lint, types, unit tests and build, then the Playwright suite and Lighthouse: desktop (every category must stay at 0.9 or above) and mobile (same 0.9 threshold, including `/`).
 
 Headless browsers render WebGL in software, so the 3D e2e tests ask for the immersive mode explicitly (see `e2e/journey.spec.ts`).
 
