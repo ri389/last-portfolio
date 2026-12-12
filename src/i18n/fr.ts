@@ -14,6 +14,13 @@ export const fr = {
     quick: "Version rapide",
     immersive: "Version immersive",
   },
+  notFound: {
+    code: "erreur 404 — couche introuvable",
+    title: "Cette page n'existe pas",
+    text: "Le lien est peut-être ancien, ou la page a changé d'adresse.",
+    home: "Revenir à l'accueil",
+    projects: "Voir les projets",
+  },
   status: {
     live: "en ligne",
     "in-progress": "en cours",
