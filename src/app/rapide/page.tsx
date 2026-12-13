@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ImmersiveLink } from "@/components/journey/ImmersiveLink";
 import { QuickView } from "@/components/sections/QuickView";
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function QuickPage() {
-  return <QuickView />;
+  return (
+    <>
+      <QuickView />
+      <ImmersiveLink />
+    </>
+  );
 }

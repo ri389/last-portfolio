@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { layers } from "@/content/layers";
 import { t } from "@/i18n";
 import { useJourney } from "./store";
@@ -9,10 +10,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** Depth gauge (also the menu), transit label, scroll hint, loading status and mode toggle. */
 export function JourneyOverlay({
   goTo,
-  switchTo,
+  enterImmersive,
 }: {
   goTo: (station: number) => void;
-  switchTo: (mode: "quick" | "immersive") => void;
+  enterImmersive: () => void;
 }) {
   const { mode, reason, station, dwelling, segment, loading } = useJourney((s) => s);
 
@@ -23,7 +24,7 @@ export function JourneyOverlay({
     return (
       <button
         type="button"
-        onClick={() => switchTo("immersive")}
+        onClick={enterImmersive}
         className="fixed right-4 bottom-4 z-40 min-h-touch rounded-full border border-line bg-bg/80 px-4 text-sm text-ink backdrop-blur-md hover:border-accent"
       >
         {t.nav.immersive}
@@ -67,13 +68,13 @@ export function JourneyOverlay({
             );
           })}
         </ol>
-        <button
-          type="button"
-          onClick={() => switchTo("quick")}
-          className="min-h-touch rounded-full px-2 font-mono text-xs text-muted underline underline-offset-4 hover:text-ink min-[901px]:mt-3"
+        {/* A real page, so the browser's Back button returns to the 3D. */}
+        <Link
+          href="/rapide"
+          className="inline-flex min-h-touch items-center rounded-full px-2 font-mono text-xs text-muted underline underline-offset-4 hover:text-ink min-[901px]:mt-3"
         >
           {t.nav.quick}
-        </button>
+        </Link>
       </nav>
 
       <p aria-hidden="true" className={`pointer-events-none fixed bottom-[34px] left-1/2 z-30 -translate-x-1/2 font-mono text-[13px] whitespace-nowrap text-accent transition-opacity duration-400 max-[900px]:bottom-[76px] ${transit ? "opacity-100" : "opacity-0"}`}>

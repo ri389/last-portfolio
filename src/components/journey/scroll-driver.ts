@@ -2,7 +2,8 @@ import { progressForStation, stationState, STATION_COUNT, type Stops } from "./j
 import { journey, scroll } from "./store";
 
 export interface ScrollDriver {
-  goTo(station: number): void;
+  /** Travels to a stop; `immediate` jumps there (restoring a position, not a user action). */
+  goTo(station: number, options?: { immediate?: boolean }): void;
   destroy(): void;
 }
 
@@ -41,10 +42,10 @@ export async function startScrollDriver(stops: Stops, { smooth }: { smooth: bool
   update(trigger.progress);
 
   return {
-    goTo(station) {
+    goTo(station, options) {
       const target = trigger.start + (trigger.end - trigger.start) * progressForStation(station);
       const distance = Math.abs(station - journey.get().station);
-      if (lenis) lenis.scrollTo(target, { duration: 2.2 + distance * 0.4 });
+      if (lenis) lenis.scrollTo(target, options?.immediate ? { immediate: true } : { duration: 2.2 + distance * 0.4 });
       else window.scrollTo({ top: target, behavior: "auto" });
     },
     destroy() {

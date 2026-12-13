@@ -105,3 +105,8 @@ Each entry: context, options considered, decision and why. Newest at the bottom.
   - Content and contact schemas use `zod/mini` (the client validator chunk drops from ~107 KB to ~63 KB raw). Server-only env validation keeps full `zod`.
   - A software WebGL renderer (SwiftShader, llvmpipe) counts as a weak device → fast version by default; the toggle can still force the 3D.
   - CI adds a mobile Lighthouse pass (`lighthouserc.mobile.json`: `/`, `/rapide`, a case study). Every category blocks below 0.9. First clean CI run (Ubuntu runner): performance 0.94–0.95 on `/` (fast layout, software WebGL), 0.97–0.98 on a case study, 0.96–0.99 on `/rapide`; 1.0 elsewhere. Desktop: 1.0 everywhere.
+
+## D18 — The URL decides the mode
+
+- **Context**: the "Version rapide" toggle switched `/` to the fast layout in place and remembered it, while `/rapide` was a separate page. The browser history did not match what was shown: Back from `/` could land on `/rapide`, and Back after toggling left the page instead of returning to the 3D. Back from a case study also restarted the camera at the surface.
+- **Decision**: `/` is the immersive home, `/rapide` the fast version; switching is a link, so Back and Forward follow the mode. The automatic fallback on weak devices still happens in place on `/`, with a "Version immersive" button that remembers the choice. `/rapide` shows a "Version immersive" link when the browser can run the 3D. Returning to `/#projets` or `/#contact` jumps the camera to that stop.

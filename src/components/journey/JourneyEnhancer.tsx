@@ -51,8 +51,14 @@ export function JourneyEnhancer() {
         import("./scroll-driver"),
       ]);
       const d = await startScrollDriver(getCameraPath().stops, { smooth });
-      if (cancelled) d.destroy();
-      else driver.current = d;
+      if (cancelled) {
+        d.destroy();
+        return;
+      }
+      driver.current = d;
+      // Coming back to /#projets (browser Back from a case study): resume at that stop.
+      const resume = ANCHOR_STATIONS[window.location.hash.slice(1)];
+      if (resume) d.goTo(resume, { immediate: true });
     })();
 
     const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-station]"));
@@ -96,12 +102,9 @@ export function JourneyEnhancer() {
     };
   }, [mode]);
 
-  const switchTo = (next: "quick" | "immersive") => {
-    writePreference(next);
-    if (next === "quick") {
-      journey.set({ mode: "quick", reason: "user-choice" });
-      return;
-    }
+  /** Automatic fallback on "/" → the visitor asks for the 3D anyway (remembered). */
+  const enterImmersive = () => {
+    writePreference("immersive");
     const decision = decideMode(probeEnvironment());
     journey.set(decision.mode === "immersive" ? { mode: "immersive", tier: decision.tier } : { mode: "quick", reason: decision.reason });
   };
@@ -109,7 +112,7 @@ export function JourneyEnhancer() {
   return (
     <>
       {mode === "immersive" && mountCanvas ? <Experience /> : null}
-      <JourneyOverlay goTo={(i) => driver.current?.goTo(i)} switchTo={switchTo} />
+      <JourneyOverlay goTo={(i) => driver.current?.goTo(i)} enterImmersive={enterImmersive} />
     </>
   );
 }
