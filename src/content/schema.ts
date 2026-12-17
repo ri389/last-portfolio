@@ -63,8 +63,6 @@ export const layerSchema = z.object({
   label: nonEmpty,
   title: nonEmpty,
   intro: nonEmpty,
-  /** Slug of the project shown at this layer, if any. */
-  project: z.optional(z.string()),
 });
 export type Layer = z.infer<typeof layerSchema>;
 

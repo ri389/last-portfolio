@@ -110,3 +110,8 @@ Each entry: context, options considered, decision and why. Newest at the bottom.
 
 - **Context**: the "Version rapide" toggle switched `/` to the fast layout in place and remembered it, while `/rapide` was a separate page. The browser history did not match what was shown: Back from `/` could land on `/rapide`, and Back after toggling left the page instead of returning to the 3D. Back from a case study also restarted the camera at the surface.
 - **Decision**: `/` is the immersive home, `/rapide` the fast version; switching is a link, so Back and Forward follow the mode. The automatic fallback on weak devices still happens in place on `/`, with a "Version immersive" button that remembers the choice. `/rapide` shows a "Version immersive" link when the browser can run the 3D. Returning to `/#projets` or `/#contact` jumps the camera to that stop.
+
+## D19 — Several projects per layer
+
+- **Context**: a fifth project (Scan Reader, Android app) arrived while each layer pointed to exactly one project.
+- **Decision**: a project's own `layer` field decides where it appears; `projectsByLayer()` replaces the layer → slug link, so adding a project never touches `layers.ts`. Scan Reader sits on the frontend layer (a mobile UI is what the user sees and touches). With several projects at a stop, the cards are compact (name, status, two-line tagline, link) and sit side by side in the 3D panel on desktop; the 3D panels stack on desktop and line up on portrait screens. The fast version and case studies list them in content order.

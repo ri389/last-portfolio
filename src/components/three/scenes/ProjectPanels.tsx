@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Color, DoubleSide, type Group, type Mesh, type Texture, Vector3 } from "three";
 import { layers } from "@/content/layers";
-import { getProject } from "@/content/projects";
+import { projectsByLayer } from "@/content/projects";
 import type { Project, Tech } from "@/content/schema";
 import { techByLayer } from "@/content/tech";
 import { colors, layerPalette } from "@/design/tokens";
@@ -23,6 +23,8 @@ const statusColor: Record<Project["status"], string> = {
 const WORLD_UP = new Vector3(0, 1, 0);
 const PANEL_W = 4.4;
 const PANEL_H = 2.75;
+/** Space between the panels of one stop. */
+const GAP = 0.25;
 
 /**
  * Logos too dark for the night background (Next.js, Three.js…) are drawn in the
@@ -104,12 +106,13 @@ interface Stop {
   forward: Vector3;
   side: Vector3;
   up: Vector3;
-  panel: Texture;
+  /** One texture per project of the layer. */
+  panels: Texture[];
   logos: Texture[];
 }
 
 /**
- * One floating panel per project, ahead of the camera at its layer's stop, ringed by the
+ * Floating panels for the projects of each layer, ahead of the camera at its stop, ringed by the
  * official logos of that layer's tech. Decorative: the HTML panel holds the real link.
  */
 export function ProjectPanels({ fontsReady, animate }: { fontsReady: boolean; animate: boolean }) {
@@ -117,22 +120,23 @@ export function ProjectPanels({ fontsReady, animate }: { fontsReady: boolean; an
   const stops = useMemo<Stop[]>(() => {
     const out: Stop[] = [];
     for (const layer of layers) {
-      const project = layer.project ? getProject(layer.project) : undefined;
-      if (!project) continue;
+      if (layer.id === "surface" || layer.id === "bottom") continue;
+      const layerProjects = projectsByLayer(layer.id);
+      if (layerProjects.length === 0) continue;
       const u = path.stops[layer.index]!;
       // Frame of the camera's view at the stop, so the panel lands where the eye looks.
       const origin = path.points[path.index(u)]!.clone();
       const forward = lookTarget(path, u, new Vector3()).sub(origin).normalize();
       const side = new Vector3().crossVectors(forward, WORLD_UP).normalize();
       out.push({
-        key: project.slug,
+        key: layer.id,
         u,
         origin,
         forward,
         side,
         up: new Vector3().crossVectors(side, forward).normalize(),
-        panel: panelTexture(project, layerPalette[layer.index]!.accent),
-        logos: techByLayer(project.layer)
+        panels: layerProjects.map((project) => panelTexture(project, layerPalette[layer.index]!.accent)),
+        logos: techByLayer(layer.id)
           .map(logoTexture)
           .filter((tex): tex is Texture => tex !== null),
       });
@@ -171,15 +175,28 @@ function ProjectPanel({ stop, animate }: { stop: Stop; animate: boolean }) {
       .addScaledVector(stop.up, upOffset);
   }, [stop, portrait]);
 
-  const scale = portrait ? Math.min(0.85, (size.width / size.height) * 1.6) : 1;
+  // Several projects: stacked on desktop, side by side on portrait screens.
+  const count = stop.panels.length;
+  const panelSlots = useMemo(
+    () =>
+      stop.panels.map((_, k) => {
+        const offset = (count - 1) / 2 - k;
+        return portrait ? { x: -offset * (PANEL_W + GAP), y: 0 } : { x: 0, y: offset * (PANEL_H + GAP) };
+      }),
+    [stop.panels, count, portrait],
+  );
+  const blockHalfH = portrait ? PANEL_H / 2 : (count * PANEL_H + (count - 1) * GAP) / 2;
+  const fit = count > 1 ? (portrait ? 1.3 : 1.25) : 1;
+  const scale = (portrait ? Math.min(0.85, (size.width / size.height) * 1.6) : 1) / fit;
   const logoSlots = useMemo(() => {
     const n = stop.logos.length;
+    const spread = count > 1 && portrait ? 1.2 : 0.82;
     return stop.logos.map((_, k) => {
-      if (portrait) return { x: (k - (n - 1) / 2) * 0.82, y: PANEL_H * 0.5 + 0.55, phase: k * 1.7 };
+      if (portrait) return { x: (k - (n - 1) / 2) * spread, y: blockHalfH + 0.55, phase: k * 1.7 };
       const a = n === 1 ? 0 : (k / (n - 1) - 0.5) * 1.5;
-      return { x: Math.sin(a) * (PANEL_W * 0.62), y: -PANEL_H * 0.5 - 0.75 - Math.cos(a) * 0.35, phase: k * 1.7 };
+      return { x: Math.sin(a) * (PANEL_W * 0.62), y: -blockHalfH - 0.75 - Math.cos(a) * 0.35, phase: k * 1.7 };
     });
-  }, [stop.logos, portrait]);
+  }, [stop.logos, portrait, count, blockHalfH]);
 
   useFrame(({ clock }) => {
     const g = group.current;
@@ -197,10 +214,12 @@ function ProjectPanel({ stop, animate }: { stop: Stop; animate: boolean }) {
 
   return (
     <group ref={group} scale={scale}>
-      <mesh renderOrder={10}>
-        <planeGeometry args={[PANEL_W, PANEL_H]} />
-        <meshBasicMaterial map={stop.panel} transparent side={DoubleSide} depthTest={false} depthWrite={false} fog={false} />
-      </mesh>
+      {stop.panels.map((map, k) => (
+        <mesh key={k} position={[panelSlots[k]!.x, panelSlots[k]!.y, 0]} renderOrder={10}>
+          <planeGeometry args={[PANEL_W, PANEL_H]} />
+          <meshBasicMaterial map={map} transparent side={DoubleSide} depthTest={false} depthWrite={false} fog={false} />
+        </mesh>
+      ))}
       {stop.logos.map((map, k) => (
         <mesh
           key={k}

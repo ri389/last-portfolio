@@ -4,7 +4,7 @@ import { ProjectCard } from "@/components/ui/ProjectCard";
 import { TechList } from "@/components/ui/TechBadge";
 import { layerCode, layers } from "@/content/layers";
 import { fullName } from "@/content/profile";
-import { getProject } from "@/content/projects";
+import { projectsByLayer } from "@/content/projects";
 import { techByLayer } from "@/content/tech";
 import { layerPalette } from "@/design/tokens";
 import { t } from "@/i18n";
@@ -25,8 +25,8 @@ export function Journey() {
         {layers
           .filter((l) => l.id !== "surface" && l.id !== "bottom")
           .map((layer) => {
-            const project = layer.project ? getProject(layer.project) : undefined;
             if (layer.id === "surface" || layer.id === "bottom") return null;
+            const layerProjects = projectsByLayer(layer.id);
             return (
               <section
                 key={layer.id}
@@ -46,11 +46,13 @@ export function Journey() {
                   <p className="m-0 mb-4 text-body">{layer.intro}</p>
                   <TechList items={techByLayer(layer.id)} label={`${t.sections.tech} ${layer.label}`} />
                 </div>
-                {project ? (
-                  <div className="mt-3">
-                    <ProjectCard project={project} />
-                  </div>
-                ) : null}
+                <div className="journey-projects" data-count={layerProjects.length}>
+                  {layerProjects.map((project) => (
+                    <div key={project.slug} className="mt-3">
+                      <ProjectCard project={project} compact={layerProjects.length > 1} />
+                    </div>
+                  ))}
+                </div>
               </section>
             );
           })}

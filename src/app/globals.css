@@ -180,6 +180,33 @@ html.journey-3d .journey-wall .glass {
   background: rgba(6, 10, 22, 0.86);
 }
 
+/* Several projects at one stop: side by side, so they fit next to the layer card. */
+@media (min-width: 901px) {
+  /* Layer panels use the full height below the header. */
+  html.journey-3d .journey-layer {
+    top: calc(50% + 34px);
+    max-height: calc(100vh - 100px);
+  }
+
+  html.journey-3d .journey-projects:not([data-count="1"]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  html.journey-3d .journey-projects:not([data-count="1"]) > div {
+    margin-top: 0;
+  }
+
+  html.journey-3d .journey-projects:not([data-count="1"]) .project-tagline {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
 /* Keep the whole form visible on short desktop viewports. */
 @media (min-width: 901px) and (max-height: 820px) {
   html.journey-3d .journey-wall h2 {

@@ -16,7 +16,6 @@ export const layers: readonly Layer[] = z.array(layerSchema).check(z.length(6)).
     label: "frontend",
     title: "Ce que l'utilisateur voit et touche",
     intro: "Des interfaces rapides, accessibles et agréables, pensées composant par composant.",
-    project: "immobile",
   },
   {
     id: "api",
@@ -25,7 +24,6 @@ export const layers: readonly Layer[] = z.array(layerSchema).check(z.length(6)).
     title: "Là où transitent les requêtes",
     intro:
       "Des contrats clairs, de la résilience et du temps réel. Le genre de backend qu'on oublie parce qu'il marche.",
-    project: "suivi-livraisons",
   },
   {
     id: "data",
@@ -34,7 +32,6 @@ export const layers: readonly Layer[] = z.array(layerSchema).check(z.length(6)).
     title: "Là où vivent les données",
     intro:
       "Des schémas pensés pour durer, des migrations sans stress et des requêtes qui restent rapides quand le volume grimpe.",
-    project: "cauri",
   },
   {
     id: "infra",
@@ -42,7 +39,6 @@ export const layers: readonly Layer[] = z.array(layerSchema).check(z.length(6)).
     label: "infra",
     title: "Ce qui fait tourner le reste",
     intro: "Build, déploiement, monitoring : le socle sur lequel toutes les couches du dessus s'appuient.",
-    project: "vigie",
   },
   {
     id: "bottom",

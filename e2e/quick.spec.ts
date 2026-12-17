@@ -27,10 +27,10 @@ test.describe("fast version", () => {
   test("lists every project with its status", async ({ page }) => {
     await page.goto("/rapide");
     const projects = page.locator("#projets");
-    for (const name of ["Immobile", "Suivi de livraisons", "Cauri", "Vigie"]) {
+    for (const name of ["Scan Reader", "Immobile", "Suivi de livraisons", "Cauri", "Vigie"]) {
       await expect(projects.getByRole("heading", { name })).toBeVisible();
     }
-    await expect(projects.getByText("en ligne")).toBeVisible();
+    await expect(projects.getByText("en ligne", { exact: true })).toBeVisible();
   });
 
   test("CV file is served", async ({ request }) => {

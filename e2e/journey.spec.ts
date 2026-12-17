@@ -72,7 +72,7 @@ test.describe("3D journey", () => {
     await askForImmersive(page);
     await page.goto("/#projets");
     await expect(page.locator('[data-station="1"]')).toHaveAttribute("data-active", "true", { timeout: 15_000 });
-    await page.locator('[data-station="1"]').getByRole("link", { name: /étude de cas/ }).click();
+    await page.locator('[data-station="1"]').getByRole("link", { name: "Lire l'étude de cas : Immobile" }).click();
     await expect(page).toHaveURL(/\/projets\/immobile$/);
     await page.goBack();
     await expect(page.locator('[data-station="1"]')).toHaveAttribute("data-active", "true", { timeout: 15_000 });

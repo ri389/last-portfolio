@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { layers } from "@/content/layers";
 import { profile } from "@/content/profile";
-import { getProject, projects } from "@/content/projects";
+import { projects, projectsByLayer } from "@/content/projects";
 import { tech } from "@/content/tech";
 import { brandIcons } from "@/lib/brand-icons";
 
@@ -11,12 +11,9 @@ describe("content", () => {
     layers.forEach((l, i) => expect(l.index).toBe(i));
   });
 
-  it("links every layer project to an existing project on the same layer", () => {
-    for (const layer of layers) {
-      if (!layer.project) continue;
-      const project = getProject(layer.project);
-      expect(project, layer.project).toBeDefined();
-      expect(project?.layer).toBe(layer.id);
+  it("has at least one project on each stack layer", () => {
+    for (const id of ["frontend", "api", "data", "infra"] as const) {
+      expect(projectsByLayer(id).length, id).toBeGreaterThan(0);
     }
   });
 

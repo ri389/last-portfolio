@@ -5,13 +5,22 @@ import { t } from "@/i18n";
 import { ExternalIcon } from "./icons";
 import { StatusBadge } from "./StatusBadge";
 
-export function ProjectCard({ project, headingLevel = 3 }: { project: Project; headingLevel?: 2 | 3 }) {
+export function ProjectCard({
+  project,
+  headingLevel = 3,
+  compact = false,
+}: {
+  project: Project;
+  headingLevel?: 2 | 3;
+  /** Several projects at one stop: name, status, tagline and links only (the case study has the rest). */
+  compact?: boolean;
+}) {
   const layer = layers.find((l) => l.id === project.layer);
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
-    <article className="glass flex h-full flex-col p-6 sm:p-[26px]">
-      {layer ? (
+    <article className={`glass flex h-full flex-col ${compact ? "p-5" : "p-6 sm:p-[26px]"}`}>
+      {layer && !compact ? (
         <p className="eyebrow">
           {layerCode(layer)} — {layer.label}
         </p>
@@ -20,11 +29,13 @@ export function ProjectCard({ project, headingLevel = 3 }: { project: Project; h
         <Heading className="m-0 text-[21px] font-medium leading-tight">{project.name}</Heading>
         <StatusBadge status={project.status} />
       </div>
-      <p className="m-0 mb-3 text-body">{project.tagline}</p>
-      <p className="m-0 mb-4 text-sm text-muted">
-        <span className="text-body">{t.project.role} :</span> {project.role}
-      </p>
-      {project.stack.length > 0 ? (
+      <p className="project-tagline m-0 mb-3 text-body">{project.tagline}</p>
+      {compact ? null : (
+        <p className="m-0 mb-4 text-sm text-muted">
+          <span className="text-body">{t.project.role} :</span> {project.role}
+        </p>
+      )}
+      {project.stack.length > 0 && !compact ? (
         <ul aria-label={t.project.stack} className="m-0 mb-4 flex list-none flex-wrap gap-1.5 p-0">
           {project.stack.map((s) => (
             <li key={s} className="rounded-md border border-line px-2.5 py-1.5 font-mono text-xs text-accent">

@@ -1,0 +1,54 @@
+{/* Drafted from the scan-reader repository. TODO(daril): check the wording, add screenshots and figures. Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
+
+## Le problème
+
+Lire des mangas et des webtoons sur téléphone, souvent avec une connexion lente ou absente : les sites de lecture sont lourds, chargés de publicités, et ne permettent ni de suivre ses séries ni de lire hors ligne.
+
+Scan Reader est une application Android gratuite qui s'appuie sur le catalogue public de MangaDex : recherche, lecture en ligne, bibliothèque des séries suivies et téléchargements pour lire sans réseau. Sans compte, sans publicité, sans aucune donnée collectée.
+
+## Mon rôle
+
+<Role />
+
+## Stack
+
+<Stack />
+
+## Architecture
+
+<ArchitectureDiagram
+  caption="Tout vit sur le téléphone : l'application parle directement à l'API publique de MangaDex, sans serveur intermédiaire."
+  steps={[
+    { label: "API MangaDex", detail: "catalogue, chapitres, pages" },
+    { label: "Client HTTP", detail: "≈ 4 req/s, Retry-After" },
+    { label: "TanStack Query", detail: "cache des écrans" },
+    { label: "SQLite + Drizzle", detail: "bibliothèque, progression, téléchargements" },
+    { label: "Lecteur", detail: "paginé ou vertical, zoom" },
+  ]}
+/>
+
+- **Navigation** : Expo Router, cinq onglets (accueil, recherche, bibliothèque, hors ligne, paramètres) et des écrans série et lecteur.
+- **Données distantes** : un client HTTP maison espace les appels (un toutes les 250 ms) et respecte l'en-tête de limite de débit de MangaDex ; TanStack Query met les réponses en cache.
+- **Données locales** : SQLite via Drizzle ORM, avec migrations testées : séries suivies, progression par chapitre, file de téléchargements.
+- **Téléchargements** : la file est persistée en base, un moteur unique la traite page par page avec pause, reprise et nouvelles tentatives.
+
+## Choix techniques
+
+- **Expo plutôt qu'un projet Android natif** : une seule base TypeScript, des builds reproductibles dans GitHub Actions (APK par architecture) et des mises à jour à distance avec EAS Update, sans repasser par une installation.
+- **Une file de téléchargement persistée** : chaque page passe par un fichier temporaire renommé à la fin, pour qu'un transfert coupé ne soit jamais pris pour une page complète. Trois tentatives par page avec délai croissant (1 s, 2 s, 4 s), et des pauses entre pages et chapitres pour respecter les règles de MangaDex@Home.
+- **Reprise de lecture calculée, pas stockée** : le bouton « Continuer » choisit le dernier chapitre entamé, sinon le suivant, à partir de la progression enregistrée ; la règle est isolée et testée.
+- **Respect des contenus** : seuls les contenus classés tout public ou suggestif sont demandés, les groupes de traduction sont crédités, et une liste de blocage intégrée permet d'honorer une demande de retrait.
+
+## Résultat
+
+Application fonctionnelle, installée via APK et mise à jour à distance : recherche, bibliothèque avec badges de nouveaux chapitres, lecteur paginé ou vertical, téléchargements hors ligne avec file d'attente. La logique métier (client HTTP, reprise, téléchargements, bibliothèque, migrations) est couverte par des tests Jest, lancés avant chaque mise à jour publiée.
+
+À compléter : nombre d'utilisateurs, publication sur le Play Store.
+
+## Captures
+
+<Gallery items={[]} />
+
+## Liens
+
+<Links />

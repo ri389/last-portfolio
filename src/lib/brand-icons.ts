@@ -1,5 +1,6 @@
 import {
   siDocker,
+  siExpo,
   siGithub,
   siGithubactions,
   siLaravel,
@@ -8,6 +9,7 @@ import {
   siPhp,
   siPostgresql,
   siReact,
+  siSqlite,
   siTailwindcss,
   siThreedotjs,
   siTypescript,
@@ -21,6 +23,7 @@ import {
  */
 export const brandIcons = {
   siDocker,
+  siExpo,
   siGithub,
   siGithubactions,
   siLaravel,
@@ -29,6 +32,7 @@ export const brandIcons = {
   siPhp,
   siPostgresql,
   siReact,
+  siSqlite,
   siTailwindcss,
   siThreedotjs,
   siTypescript,
