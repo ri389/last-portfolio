@@ -1,10 +1,10 @@
-{/* TODO(daril): complete every "À compléter" below. Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
+{/* Drafted from the cauri repository (README and docs/decisions.md). Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
 
 ## Le problème
 
-Gérer une tontine de façon transparente : cotisations, tours et historique visibles par tous les membres.
+La tontine est un moyen d'épargne très répandu au Bénin : chaque membre cotise à chaque tour, et la cagnotte revient à un membre différent jusqu'à ce que tout le monde ait reçu. Elle repose entièrement sur la confiance envers l'organisateur et sur un cahier ou un groupe de messages : qui a payé, qui est en retard, pourquoi tel membre passe avant tel autre.
 
-À compléter : pour qui, quelle douleur, pourquoi les solutions existantes ne suffisaient pas.
+Cauri rend tout cela visible et vérifiable : chaque membre voit les cotisations, l'ordre de passage est tiré au sort d'une façon que chacun peut recalculer, et l'historique ne peut pas être réécrit.
 
 ## Mon rôle
 
@@ -17,19 +17,35 @@ Gérer une tontine de façon transparente : cotisations, tours et historique vis
 ## Architecture
 
 <ArchitectureDiagram
-  caption="Vue d'ensemble, à affiner."
-  steps={[{ label: "Membres", detail: "interface web" }, { label: "API" }, { label: "Base de données", detail: "historique des cotisations" }]}
+  caption="L'API est la seule à porter les règles : le site et l'application mobile en sont deux clients."
+  steps={[
+    { label: "Site Next.js", detail: "rendu serveur, jetons en cookies httpOnly" },
+    { label: "App Expo", detail: "Android et iOS" },
+    { label: "API Fastify", detail: "/api/v1, OpenAPI" },
+    { label: "packages/domain", detail: "tours, tirage, retards, audit" },
+    { label: "PostgreSQL", detail: "journal en ajout seul" },
+  ]}
 />
 
-À compléter : les composants principaux et la façon dont les données circulent.
+- **Monorepo pnpm + Turborepo** : `apps/api`, `apps/web` et `apps/mobile`, plus des paquets partagés pour les règles métier (`domain`) et les schémas Zod, codes d'erreur et libellés français (`contracts`).
+- **Le site joue le rôle de BFF** : il garde les jetons dans des cookies `httpOnly` et appelle l'API côté serveur. Le JavaScript du navigateur ne voit jamais de jeton.
+- **Les états qui dépendent du temps sont calculés, jamais stockés** : une cotisation « en retard » se déduit de l'échéance et d'une horloge injectée, dans le fuseau de Porto-Novo. Aucune tâche planifiée, aucune incohérence possible.
 
 ## Choix techniques
 
-À compléter : deux ou trois décisions importantes, l'alternative écartée et pourquoi.
+- **Un journal d'audit protégé à quatre niveaux** : aucun code de mise à jour dans l'application, un trigger PostgreSQL qui refuse `UPDATE`, `DELETE` et `TRUNCATE`, un rôle SQL limité à `INSERT` et `SELECT`, et une chaîne de hachage par tontine (`SHA-256(hash précédent ‖ événement)`). Un endpoint vérifie l'intégrité de la chaîne.
+- **Un tirage au sort vérifiable par engagement puis révélation** : l'empreinte de la graine et de la liste des membres est publiée avant le tirage, la graine est révélée au démarrage, et chaque membre peut recalculer l'ordre dans son navigateur. L'organisateur ne peut ni choisir le résultat ni relancer le tirage.
+- **Aucun paiement compté deux fois** : l'en-tête `Idempotency-Key` est obligatoire sur chaque écriture de paiement, et la garantie repose sur une contrainte unique de la base, pas sur un verrou applicatif. Utile avec un réseau instable ou un double clic.
+- **L'argent en entiers** : le FCFA n'a pas de centimes. Les montants sont des entiers bornés par Zod et par des contraintes SQL `CHECK`, ce qui évite à la fois les erreurs d'arrondi et `BigInt`.
+- **Une authentification maison commune au web et au mobile** : jeton d'accès de 15 minutes, jeton de rafraîchissement opaque, haché et renouvelé à chaque usage, avec détection de réutilisation. Connexion par téléphone ou e-mail, mots de passe en argon2id.
 
 ## Résultat
 
-À compléter : ce qui fonctionne aujourd'hui, chiffres si possible (utilisateurs, temps de réponse, disponibilité).
+L'API, le site et une première version de l'application mobile fonctionnent : inscription avec e-mail confirmé par code, connexion, réinitialisation du mot de passe, création et suivi des tontines, déclaration et confirmation des cotisations, tirage et versements. Un jeu de démonstration crée une tontine en cours (avec un retard et des déclarations à valider), une tontine terminée et une en préparation, en passant par les vrais services : journaux et tirage se vérifient comme en production.
+
+Les règles métier ont leurs tests unitaires, l'API ses tests d'intégration sur une base dédiée, et un parcours complet est testé dans le navigateur avec Playwright.
+
+À compléter : date de mise en ligne et premiers groupes utilisateurs.
 
 ## Captures
 

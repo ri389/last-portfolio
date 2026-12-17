@@ -5,7 +5,6 @@ import { projectSchema, type Project } from "./schema";
  * Projects, shown at the stop of their `layer` (several per layer is fine), in this order.
  * To add a project: add an entry here and a matching `case-studies/<slug>.mdx`.
  * No component needs to change.
- * TODO(daril): complete descriptions, roles, stacks and links (marked "à compléter").
  */
 export const projects: readonly Project[] = z.array(projectSchema).parse([
   {
@@ -25,21 +24,23 @@ export const projects: readonly Project[] = z.array(projectSchema).parse([
     name: "Immobile",
     layer: "frontend",
     status: "in-progress",
-    tagline: "Application en cours de développement.",
-    description: "Description à compléter.",
-    role: "Conception et développement",
-    stack: [],
-    links: {},
+    tagline: "Plateforme immobilière pour le Bénin : chercher un bien sur la carte, en français ou en anglais.",
+    description:
+      "Plateforme web de mise en relation entre personnes qui cherchent un logement à louer ou à acheter et propriétaires, agents et agences au Bénin. Recherche par zone sur une carte, annonces modérées avec coordonnées masquées, visites à planifier, favoris, espace vendeur et back-office de modération. Pensée d'abord pour le mobile, en français et en anglais, prix en FCFA.",
+    role: "Conception et développement, du cahier des charges à la recette",
+    stack: ["Next.js", "TypeScript", "next-intl", "MapLibre + PMTiles", "NestJS", "PostgreSQL + PostGIS", "Drizzle", "Zod"],
+    links: { code: "https://github.com/ri389/Immobile" },
   },
   {
-    slug: "suivi-livraisons",
-    name: "Suivi de livraisons",
+    slug: "transferts-mobile-money",
+    name: "Passerelle Mobile Money",
     layer: "api",
-    status: "upcoming",
-    tagline: "Suivi de livraisons en temps réel.",
-    description: "Description à compléter.",
-    role: "Conception et développement",
-    stack: [],
+    status: "in-progress",
+    tagline: "API de transferts Mobile Money : aucun envoi en double, statuts suivis jusqu'au bout.",
+    description:
+      "API REST, réalisée pour un client, qui place l'agrégateur FeexPay derrière une interface simple : envoi d'argent vers un numéro Mobile Money, suivi des statuts par webhook signé et par revérification, plafonds journaliers, seuil de validation manuelle, historique, solde et journal d'audit non modifiable. Documentée en OpenAPI, avec un guide d'intégration et un faux FeexPay pour tester sans sandbox.",
+    role: "Conception et développement pour un client",
+    stack: ["Node.js", "TypeScript", "Fastify", "PostgreSQL", "Prisma", "OpenAPI", "Docker", "Caddy"],
     links: {},
   },
   {
@@ -47,10 +48,11 @@ export const projects: readonly Project[] = z.array(projectSchema).parse([
     name: "Cauri",
     layer: "data",
     status: "in-progress",
-    tagline: "Gestion transparente de tontines.",
-    description: "Description à compléter.",
-    role: "Conception et développement",
-    stack: [],
+    tagline: "Gestion transparente des tontines, avec un historique que personne ne peut modifier.",
+    description:
+      "Application web et mobile pour organiser une tontine : qui a cotisé, qui reçoit au prochain tour, qui est en retard. L'ordre de passage est tiré au sort de façon vérifiable par chaque membre, et chaque action est inscrite dans un journal d'audit chaîné par hachage que même un administrateur de la base ne peut pas altérer sans que cela se voie.",
+    role: "Conception et développement : API, site web et application mobile",
+    stack: ["TypeScript", "Fastify", "Next.js", "Expo", "PostgreSQL", "Prisma", "Zod", "Turborepo"],
     links: {},
   },
   {
@@ -58,11 +60,12 @@ export const projects: readonly Project[] = z.array(projectSchema).parse([
     name: "Vigie",
     layer: "infra",
     status: "live",
-    tagline: "Monitoring et page de statut auto-hébergés.",
-    description: "Description à compléter.",
-    role: "Conception et développement",
-    stack: [],
-    links: {},
+    tagline: "Monitoring auto-hébergé : alertes sans fausse alarme et page de statut publique.",
+    description:
+      "Surveillance de sites et d'API auto-hébergée : vérifications HTTP de 30 s à 10 min, incidents ouverts seulement après plusieurs échecs consécutifs, alertes par e-mail et Telegram sans perte ni doublon, statistiques de disponibilité et de temps de réponse, et page de statut publique rendue côté serveur, lisible sans JavaScript. Tourne en production sur un VPS d'un seul vCPU.",
+    role: "Conception, développement et déploiement en production",
+    stack: ["Next.js", "TypeScript", "BullMQ", "Redis", "PostgreSQL", "Prisma", "Docker Compose", "Caddy"],
+    links: { demo: "https://vigie.duckdns.org/status/status", code: "https://github.com/ri389/Vigie" },
   },
 ]);
 

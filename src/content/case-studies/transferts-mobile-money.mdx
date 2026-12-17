@@ -1,0 +1,57 @@
+{/* Drafted from the api-feexpay-payout repository (README). Client project: no client name, no private link. Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
+
+## Le problème
+
+Un client devait envoyer de l'argent vers des numéros Mobile Money (MTN, Moov, Celtiis…) depuis sa propre application, via l'agrégateur FeexPay. Sur ce type d'opération, une erreur coûte de l'argent réel : un envoi rejoué après un délai dépassé, deux requêtes simultanées qui franchissent un plafond, ou un webhook falsifié qui marque un transfert comme réussi.
+
+L'API sert d'intermédiaire entre l'application du client et FeexPay : une interface simple d'un côté, et de l'autre toutes les précautions pour qu'un transfert ne parte jamais deux fois et finisse toujours avec un statut fiable.
+
+## Mon rôle
+
+<Role />
+
+## Stack
+
+<Stack />
+
+## Architecture
+
+<ArchitectureDiagram
+  caption="Chaque transfert est enregistré avant l'appel à FeexPay, puis suivi jusqu'à un statut final."
+  steps={[
+    { label: "Application du client", detail: "clé API, IP autorisée" },
+    { label: "API Fastify", detail: "validation, plafonds, OTP" },
+    { label: "PostgreSQL", detail: "transferts, audit non modifiable" },
+    { label: "FeexPay", detail: "payout, statut, solde" },
+    { label: "Webhook + revérification", detail: "statut final, notification signée" },
+  ]}
+/>
+
+- **Création** (`POST /transfers`) : clé API et IP, format du numéro selon le pays et l'opérateur, montant, OTP. Une référence déjà reçue renvoie le transfert existant, sans second envoi.
+- **Envoi** : plafonds journaliers vérifiés et transfert enregistré dans une seule transaction, sous verrou consultatif PostgreSQL. Au-delà d'un seuil, le transfert attend une validation manuelle.
+- **Suivi** : statut final reçu par webhook ou par une revérification toutes les 2 minutes, puis notification signée HMAC vers l'application du client, avec relances.
+- Le code est rangé par responsabilité : client FeexPay, services (transferts, plafonds, webhooks, audit, alertes), routes HTTP, tâches de fond, CLI de gestion des clés API.
+
+## Choix techniques
+
+- **Jamais de second envoi en cas de doute** : la date de soumission est posée avant l'appel à FeexPay. Si la réponse n'arrive pas (délai dépassé, erreur 5xx), le transfert reste en attente, une alerte part, et seul le statut relu chez FeexPay le fera avancer.
+- **Le webhook ne fait pas foi** : sa signature HMAC est vérifiée sur le corps brut, les livraisons en double sont écartées, puis le statut est relu chez FeexPay avant d'être appliqué.
+- **Une seule notification, même en cas de course** : le passage à un statut final se fait par une mise à jour conditionnelle (`WHERE status = 'PENDING'`), donc un webhook et une revérification simultanés ne notifient qu'une fois.
+- **Plafonds tenus sous concurrence** : unicité `(clé API, référence)` en base et verrou consultatif PostgreSQL, pour que des requêtes parallèles ne dépassent jamais le plafond du jour.
+- **Un journal d'audit non modifiable** : un trigger PostgreSQL refuse toute modification de la table d'audit.
+
+## Résultat
+
+L'API est livrée avec une référence OpenAPI générée depuis le code (Swagger UI), un guide d'intégration pour l'équipe du client, une procédure d'exploitation, une collection Postman de recette et un déploiement Docker derrière Caddy, avec sauvegardes.
+
+Un faux FeexPay reproduit les règles de la sandbox officielle : les tests unitaires et d'intégration tournent sans accès au service réel. L'authentification, le solde et l'envoi ont été validés dans la sandbox FeexPay ; les derniers scénarios (réussi, en attente, échec) attendent un solde de test crédité.
+
+À compléter : date de mise en production et volume de transferts traités.
+
+## Captures
+
+<Gallery items={[]} />
+
+## Liens
+
+<Links />

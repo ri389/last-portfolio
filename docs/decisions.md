@@ -115,3 +115,8 @@ Each entry: context, options considered, decision and why. Newest at the bottom.
 
 - **Context**: a fifth project (Scan Reader, Android app) arrived while each layer pointed to exactly one project.
 - **Decision**: a project's own `layer` field decides where it appears; `projectsByLayer()` replaces the layer → slug link, so adding a project never touches `layers.ts`. Scan Reader sits on the frontend layer (a mobile UI is what the user sees and touches). With several projects at a stop, the cards are compact (name, status, two-line tagline, link) and sit side by side in the 3D panel on desktop; the 3D panels stack on desktop and line up on portrait screens. The fast version and case studies list them in content order.
+
+## D20 — Project content drawn from the repositories
+
+- **Context**: descriptions, stacks and case studies were placeholders. The planned "Suivi de livraisons" project has no repository.
+- **Decision**: every project text is written from its repository (README, decision log, routes, commit history), and "À compléter" remains only for facts no repository holds: user counts, launch dates, volumes. "Suivi de livraisons" is replaced on the api layer by the Mobile Money transfer API (`transferts-mobile-money`), a real client project: the client is not named and the private repository and docs site are not linked. Roles stay neutral where the repository does not say whether the work was personal or for a client. Vigie's screenshots come from its public repository, cropped to the useful part. Tech badges add what the projects use (Fastify, NestJS, Prisma, Drizzle, Redis, Caddy).

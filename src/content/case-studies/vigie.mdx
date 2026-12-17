@@ -1,10 +1,10 @@
-{/* TODO(daril): complete every "À compléter" below. Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
+{/* Drafted from the Vigie repository (README and docs/decisions.md); screenshots from its docs. Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
 
 ## Le problème
 
-Surveiller ses services et publier une page de statut, sans dépendre d'un service tiers.
+Savoir avant ses utilisateurs qu'un site ou une API ne répond plus, et leur montrer une page de statut honnête, sans payer un service tiers ni lui confier la liste de ses services.
 
-À compléter : pour qui, quelle douleur, pourquoi les solutions existantes ne suffisaient pas.
+Les outils hébergés coûtent cher dès qu'on dépasse quelques moniteurs, et beaucoup alertent au premier échec : une seule requête lente suffit à réveiller quelqu'un pour rien. Vigie est un monitoring auto-hébergé qui tient sur un petit VPS, n'alerte que pour de vrais incidents et publie une page de statut rapide, lisible même sans JavaScript.
 
 ## Mon rôle
 
@@ -17,23 +17,45 @@ Surveiller ses services et publier une page de statut, sans dépendre d'un servi
 ## Architecture
 
 <ArchitectureDiagram
-  caption="Vue d'ensemble, à affiner."
-  steps={[{ label: "Services surveillés", detail: "/api/health…" }, { label: "Vigie", detail: "sondes et alertes" }, { label: "Page de statut", detail: "publique" }]}
+  caption="Deux applications et une base : le site ne lance jamais de vérification, le worker ne sert aucune page."
+  steps={[
+    { label: "Caddy", detail: "HTTPS" },
+    { label: "web (Next.js)", detail: "page de statut, admin" },
+    { label: "Redis + BullMQ", detail: "une tâche répétée par moniteur" },
+    { label: "worker", detail: "vérifications, incidents, alertes" },
+    { label: "PostgreSQL", detail: "source de vérité" },
+  ]}
 />
 
-À compléter : les composants principaux et la façon dont les données circulent.
+- **web** sert la page de statut et l'administration. Quand un moniteur change, il publie un message que le worker récupère.
+- **worker** planifie une tâche par moniteur, exécute les vérifications HTTP, enregistre chaque résultat et les transitions d'incident dans une seule transaction, puis envoie les alertes. Il agrège aussi les statistiques du jour et purge les anciens résultats.
+- **packages/core** contient les règles métier sans aucune dépendance d'infrastructure : ouverture et résolution des incidents, disponibilité, percentiles, validation.
+- Redis ne contient que des files : le worker reconstruit ses plannings depuis PostgreSQL au démarrage puis toutes les 5 minutes, donc un Redis vidé ne laisse aucune dérive.
 
 ## Choix techniques
 
-À compléter : deux ou trois décisions importantes, l'alternative écartée et pourquoi.
+- **Un worker séparé avec BullMQ plutôt qu'un cron dans Next.js** : un cron dans le site s'exécute en double dès qu'il y a deux instances et ne sait pas reprendre après une erreur. BullMQ apporte la planification répétée, les nouvelles tentatives et une concurrence réglable.
+- **Une machine d'incidents pure** : `evaluate(état, résultat, config)` renvoie le nouvel état et les événements, sans base ni réseau. Un incident ne s'ouvre qu'après N échecs consécutifs (3 par défaut) et se résout seul. Ces règles sont couvertes par des tests unitaires exhaustifs.
+- **Une outbox transactionnelle pour les alertes** : l'alerte est écrite dans la même transaction que l'incident, puis livrée par le worker. Un redémarrage au mauvais moment ne perd ni ne double aucune alerte.
+- **Une disponibilité calculée par vérifications** (réussies / totales) plutôt que par durée d'incident : les échecs isolés comptent aussi, le chiffre publié est plus honnête.
+- **Une page de statut rendue côté serveur et mise en cache (ISR)** : environ 11 kB de HTML compressé, aucun JavaScript requis. Les résultats bruts sont gardés 30 jours, puis résumés en agrégats journaliers pour l'historique de 90 jours.
 
 ## Résultat
 
-À compléter : ce qui fonctionne aujourd'hui, chiffres si possible (utilisateurs, temps de réponse, disponibilité).
+Vigie tourne en production sur un VPS d'un seul vCPU avec Docker Compose et Caddy, et surveille des services publics sur sa page de démonstration. Une instance démarre avec deux commandes (`docker compose up -d` puis le seed), et la configuration est validée au démarrage : une variable invalide arrête le processus avec la liste de tous les problèmes.
+
+Les tests d'intégration démarrent leurs propres PostgreSQL, Redis et serveur de mail avec Testcontainers, et 23 décisions d'architecture sont consignées dans le dépôt.
 
 ## Captures
 
-<Gallery items={[]} />
+<Gallery
+  items={[
+    { type: "image", src: "/images/projects/vigie/page-de-statut.webp", alt: "Page de statut publique : « Tous les services fonctionnent », puis chaque service avec sa disponibilité sur 90 jours et une barre d'historique jour par jour.", width: 1200, height: 940, caption: "Page de statut publique : état en direct et 90 jours d'historique." },
+    { type: "image", src: "/images/projects/vigie/admin-moniteur.webp", alt: "Fiche d'un moniteur dans l'administration : disponibilité sur 24 heures, 7 et 30 jours, temps de réponse moyen et 95e centile, graphique des temps de réponse.", width: 1200, height: 900, caption: "Administration : disponibilité, percentiles et temps de réponse d'un moniteur." },
+  ]}
+/>
+
+Captures de l'instance de démonstration, avec les données créées par le seed.
 
 ## Liens
 

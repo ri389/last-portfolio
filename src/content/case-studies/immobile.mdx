@@ -1,10 +1,10 @@
-{/* TODO(daril): complete every "À compléter" below. Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
+{/* Drafted from the Immobile repository (README, routes and commit history). Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
 
 ## Le problème
 
-Application en cours de développement.
+Au Bénin, chercher un logement passe surtout par le bouche-à-oreille, des démarcheurs et des groupes de messages : peu de photos fiables, des prix flous, des annonces déjà louées, et des numéros de téléphone qui circulent partout.
 
-À compléter : pour qui, quelle douleur, pourquoi les solutions existantes ne suffisaient pas.
+Immobile met en relation les personnes qui cherchent un bien à louer ou à acheter avec les propriétaires, agents et agences. La plateforme ne gère aucun paiement : elle mise sur la confiance, avec des vendeurs vérifiés, des annonces modérées et des coordonnées masquées. Le lancement vise Cotonou, Abomey-Calavi, Porto-Novo, Sèmè-Podji puis Parakou.
 
 ## Mon rôle
 
@@ -17,19 +17,31 @@ Application en cours de développement.
 ## Architecture
 
 <ArchitectureDiagram
-  caption="Vue d'ensemble, à affiner."
-  steps={[{ label: "Navigateur", detail: "interface" }, { label: "API" }, { label: "Base de données" }]}
+  caption="Un monolithe modulaire TypeScript : un site, une API et des schémas partagés."
+  steps={[
+    { label: "Site Next.js", detail: "/fr et /en, mobile d'abord" },
+    { label: "Carte MapLibre", detail: "fond PMTiles du Bénin" },
+    { label: "API NestJS", detail: "/api/v1, OpenAPI" },
+    { label: "PostgreSQL + PostGIS", detail: "Drizzle, migrations SQL" },
+  ]}
 />
 
-À compléter : les composants principaux et la façon dont les données circulent.
+- **Site** : Next.js App Router, URL préfixées par la langue avec next-intl, balises hreflang. Recherche, fiche d'annonce, favoris, visites, espace vendeur et back-office de modération.
+- **API** : NestJS, organisée en modules (comptes, annonces, visites, favoris, zones, contact, stockage des photos), validation par des schémas Zod partagés avec le site.
+- **Base** : PostgreSQL avec PostGIS pour les zones et la position des biens, Drizzle ORM pour des migrations SQL lisibles.
 
 ## Choix techniques
 
-À compléter : deux ou trois décisions importantes, l'alternative écartée et pourquoi.
+- **Les règles critiques imposées par la base** : une seule annonce active par bien et par transaction (index partiel), e-mail unique sans tenir compte de la casse, journal d'audit en ajout seul. Un bug applicatif ne peut pas les contourner.
+- **Une carte sans compte ni coût par affichage** : le fond OpenStreetMap du Bénin est extrait au format PMTiles et servi comme un simple fichier statique, affiché par MapLibre. Sans ce fichier, la liste des résultats reste utilisable.
+- **La confiance avant tout** : modération des annonces avec motif de refus, coordonnées masquées, visites avec motif d'annulation transmis à l'autre partie, annonces louées visibles seulement 7 jours.
+- **Des photos ré-encodées à l'envoi** : chaque image est retraitée côté serveur avant d'être stockée, pour des pages légères sur les connexions mobiles.
 
 ## Résultat
 
-À compléter : ce qui fonctionne aujourd'hui, chiffres si possible (utilisateurs, temps de réponse, disponibilité).
+Le parcours principal fonctionne de bout en bout sur des données de démonstration (14 comptes fictifs et 30 annonces avec photos à Cotonou, Abomey-Calavi, Sèmè-Podji, Porto-Novo et Parakou) : recherche sur la carte, fiche d'annonce avec partage, favoris, demandes de visite, inscription avec vérification de l'e-mail, publication par les vendeurs et file de modération. Des tests privés passent par un tunnel Cloudflare, derrière un mot de passe.
+
+À compléter : date d'ouverture au public et premiers chiffres (annonces publiées, vendeurs inscrits).
 
 ## Captures
 
