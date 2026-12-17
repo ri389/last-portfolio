@@ -1,4 +1,4 @@
-{/* Drafted from the scan-reader repository. TODO(daril): check the wording, add screenshots and figures. Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
+{/* Drafted from the scan-reader repository; screenshots from the release APK on an emulator. TODO(daril): check the wording and add figures. Keep the ## headings and their order (checked by tests/case-studies.test.ts). */}
 
 ## Le problème
 
@@ -47,7 +47,17 @@ Application fonctionnelle, installée via APK et mise à jour à distance : rech
 
 ## Captures
 
-<Gallery items={[]} />
+<Gallery
+  layout="phone"
+  items={[
+    { type: "image", src: "/images/projects/scan-reader/recherche.webp", alt: "Écran de recherche : champ de titre, filtres de langue et de statut, résultats en grille de couvertures.", width: 540, height: 1108, caption: "Recherche avec filtres de langue, de statut et de genres." },
+    { type: "image", src: "/images/projects/scan-reader/fiche-serie.webp", alt: "Fiche d'une série : couverture, auteurs, boutons Commencer la lecture, Suivi et Télécharger, liste des chapitres en français.", width: 540, height: 1108, caption: "Fiche série : suivre, reprendre la lecture, télécharger." },
+    { type: "image", src: "/images/projects/scan-reader/hors-ligne.webp", alt: "Onglet hors ligne : file de trois chapitres, le premier à 14 pages sur 22 avec une barre de progression, les autres en attente.", width: 540, height: 1108, caption: "File de téléchargement : progression page par page, pause globale." },
+    { type: "image", src: "/images/projects/scan-reader/parametres.webp", alt: "Paramètres : langue préférée, mode de lecture, sens de lecture, qualité d'image et thème.", width: 540, height: 1108, caption: "Réglages de lecture, d'image et de thème." },
+  ]}
+/>
+
+Captures de l'APK de production. Les couvertures appartiennent à leurs auteurs et éditeurs ; elles sont affichées telles que servies par MangaDex.
 
 ## Liens
 
